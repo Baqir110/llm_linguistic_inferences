@@ -204,7 +204,7 @@ class OpenAIBackend:
         )
         if not is_cot:
             kwargs.update(logprobs=True, top_logprobs=10)
-        for attempt in range(6):
+        for attempt in range(30):
             try:
                 response = self.client.chat.completions.create(**kwargs)
                 break
@@ -220,9 +220,11 @@ class OpenAIBackend:
                     response = self.client.chat.completions.create(**kwargs)
                     break
                 if "429" in msg or "rate limit" in msg or "too many requests" in msg:
-                    if attempt == 5:
+                    if attempt == 29:
                         raise
-                    time.sleep(min(2 ** attempt, 20))
+                    m = re.search(r"retry after (\d+)", msg)
+                    wait = int(m.group(1)) + 5 if m else min(30 * (attempt + 1), 300)
+                    time.sleep(wait)
                     continue
                 raise
         choice = response.choices[0]
