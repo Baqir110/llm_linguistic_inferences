@@ -1,4 +1,9 @@
-"""CLI runner: python -m src.evaluate --backend ollama --model llama3:8b"""
+"""CLI runner: python -m src.evaluate --backend hf
+
+Model selection is centralized in src/config.py and can be overridden with MODEL_ID
+or --model. Default HF model is an ungated mirror; switch MODEL_ID back to
+meta-llama/Meta-Llama-3-8B-Instruct after Meta approval.
+"""
 
 from __future__ import annotations
 
@@ -16,15 +21,16 @@ import numpy as np
 import pandas as pd
 
 from src.backends import HuggingFaceBackend, OllamaBackend, OpenAIBackend
+from src.config import resolve_model_id
 from src.metrics import classify_error, compute_perturbation_consistency, compute_summary_metrics
 from src.prompts import FEW_SHOT_EXAMPLES, SYSTEM_PROMPT, TASK_DEFINITION, build_prompt
 
 
-def build_backend(backend_type: str, model_name: str, base_url: str | None = None):
+def build_backend(backend_type: str, model_name: str, base_url: str | None = None, load_in_4bit: bool = False):
     if backend_type == "ollama":
         return OllamaBackend(model_name=model_name)
     if backend_type == "hf":
-        return HuggingFaceBackend(model_id=model_name)
+        return HuggingFaceBackend(model_id=model_name, load_in_4bit=load_in_4bit)
     if backend_type == "openai":
         return OpenAIBackend(model_name=model_name, base_url=base_url)
     raise ValueError(f"Unknown backend: {backend_type}")
@@ -115,6 +121,7 @@ def _write_manifest(out_dir: Path, args, model_label: str, data_path: Path, pert
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "model": model_label,
         "backend": args.backend,
+        "load_in_4bit": bool(getattr(args, "load_in_4bit", False)),
         "strategies": args.strategies,
         "limit": args.limit,
         "data_path": str(data_path),
@@ -140,18 +147,27 @@ def _write_manifest(out_dir: Path, args, model_label: str, data_path: Path, pert
 def main():
     parser = argparse.ArgumentParser(description="Evaluate LLMs on simple linguistic inferences.")
     parser.add_argument("--backend", choices=["ollama", "hf", "openai"], required=True)
-    parser.add_argument("--model", required=True, help="e.g. llama3:8b, mistral:7b, gpt-4o")
+    parser.add_argument(
+        "--model",
+        default=None,
+        help=(
+            "Model id. Defaults to MODEL_ID env var, else backend default from src/config.py "
+            "(HF: ungated NousResearch/Meta-Llama-3-8B-Instruct; Ollama: llama3:8b-instruct-q8_0)."
+        ),
+    )
     parser.add_argument("--data", default="data/inference_benchmark.csv")
     parser.add_argument("--perturbations", default="data/perturbation_benchmark.csv")
     parser.add_argument("--strategies", nargs="+", default=["zero_shot", "few_shot", "cot"])
     parser.add_argument("--output-dir", default="results")
     parser.add_argument("--limit", type=int, default=None, help="only first N items per split (smoke test)")
     parser.add_argument("--base-url", default=None, help="OpenAI-compatible API base URL (or set OPENAI_BASE_URL)")
+    parser.add_argument("--load-in-4bit", action="store_true", help="Load HF model in 4-bit via bitsandbytes (useful for 8GB VRAM).")
     args = parser.parse_args()
+    args.model = resolve_model_id(args.backend, args.model)
 
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    backend = build_backend(args.backend, args.model, base_url=args.base_url)
+    backend = build_backend(args.backend, args.model, base_url=args.base_url, load_in_4bit=args.load_in_4bit)
     safe = args.model.replace("/", "_").replace(":", "_")
     suffix = f"_limit{args.limit}" if args.limit else ""
 

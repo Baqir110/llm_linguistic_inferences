@@ -122,20 +122,42 @@ class HuggingFaceBackend:
     YES_VARIANTS = ("Yes", " Yes", "yes", " yes")
     NO_VARIANTS = ("No", " No", "no", " no")
 
-    def __init__(self, model_id: str, device: str = "auto"):
+    def __init__(self, model_id: str, device: str = "auto", load_in_4bit: bool = False):
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
+        # HF_TOKEN is optional for public/ungated mirrors. Set it when using gated models
+        # like meta-llama/Meta-Llama-3-8B-Instruct after approval.
+        token = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN") or None
+
+        use_4bit = load_in_4bit or str(model_id).endswith("-bnb-4bit")
+        model_kwargs = {
+            "token": token,
+            "device_map": device,
+        }
+        if use_4bit:
+            try:
+                from transformers import BitsAndBytesConfig
+            except Exception as e:  # pragma: no cover - depends on transformers build
+                raise RuntimeError(
+                    "4-bit loading requires transformers BitsAndBytesConfig and bitsandbytes installed."
+                ) from e
+            model_kwargs["quantization_config"] = BitsAndBytesConfig(
+                load_in_4bit=True,
+                bnb_4bit_compute_dtype=torch.float16 if torch.cuda.is_available() else torch.float32,
+                bnb_4bit_use_double_quant=True,
+                bnb_4bit_quant_type="nf4",
+            )
+        else:
+            model_kwargs["torch_dtype"] = torch.float16 if torch.cuda.is_available() else torch.float32
+
         self.torch = torch
-        self.tokenizer = AutoTokenizer.from_pretrained(model_id)
-        self.model = AutoModelForCausalLM.from_pretrained(
-            model_id,
-            torch_dtype=torch.float16 if torch.cuda.is_available() else torch.float32,
-            device_map=device,
-        )
+        self.tokenizer = AutoTokenizer.from_pretrained(model_id, token=token)
+        self.model = AutoModelForCausalLM.from_pretrained(model_id, **model_kwargs)
         self.model.eval()
         self.yes_ids = self._single_token_ids(self.YES_VARIANTS)
         self.no_ids = self._single_token_ids(self.NO_VARIANTS)
+        self.stop_token_ids = self._stop_token_ids()
 
     def _single_token_ids(self, variants) -> list[int]:
         ids = set()
@@ -144,6 +166,22 @@ class HuggingFaceBackend:
             if len(toks) == 1:  # keep only variants that are a single token
                 ids.add(toks[0])
         return sorted(ids)
+
+    def _stop_token_ids(self) -> list[int]:
+        ids = []
+        for tok in [self.tokenizer.eos_token_id]:
+            if tok is not None and tok not in ids:
+                ids.append(int(tok))
+        # Llama 3 instruct uses <|eot_id|> as turn terminator; include it alongside eos.
+        try:
+            eot_id = self.tokenizer.convert_tokens_to_ids("<|eot_id|>")
+        except Exception:
+            eot_id = None
+        if isinstance(eot_id, int) and eot_id >= 0 and eot_id not in ids:
+            unk = getattr(self.tokenizer, "unk_token_id", None)
+            if unk is None or eot_id != unk:
+                ids.append(eot_id)
+        return ids
 
     def _encode(self, prompt: str, system_prompt: str):
         """Use the model's chat template when it has one (instruct models), else raw text."""
@@ -161,7 +199,10 @@ class HuggingFaceBackend:
         if is_cot:
             with self.torch.no_grad():
                 gen_ids = self.model.generate(
-                    **inputs, max_new_tokens=COT_MAX_TOKENS, do_sample=False,
+                    **inputs,
+                    max_new_tokens=COT_MAX_TOKENS,
+                    do_sample=False,
+                    eos_token_id=self.stop_token_ids or self.tokenizer.eos_token_id,
                     pad_token_id=self.tokenizer.eos_token_id,
                 )
             raw = self.tokenizer.decode(gen_ids[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True)
