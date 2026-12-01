@@ -96,6 +96,8 @@ I tried a free OpenRouter model as well, but the key in `apikeys.env` did not au
 | Meta-Llama-3-8B-Instruct (HF exact-logit) | Completed with labeled substitute | `unsloth/llama-3-8b-Instruct-bnb-4bit` via HF transformers + bitsandbytes 4-bit, RTX 4060, `zero_shot`/`few_shot` | Ungated 4-bit mirror; exact next-token `prob_yes/prob_no/logprob_margin` for direct prompts. Official gated `meta-llama/Meta-Llama-3-8B-Instruct` pending Meta approval. |
 | Extra (not in proposal) | Completed | `qwen2.5:7b` (Ollama), `openai/gpt-oss-20b` (Groq) | Clearly labeled as extra/non-proposal runs. |
 
+**Impact of blocked/substituted runs on conclusions:** Missing GPT-4o/GPT-3.5-family and official gated Meta HF weights means I cannot fully answer the original proposal as written; conclusions about “current LLMs” are limited to the tested models/configurations. The Cloudflare fp8-fast 70B and unsloth 4-bit mirror are useful labeled proxies, but they should not be treated as identical replacements for the exact proposed models.
+
 The numbers below come from saved result files.
 
 ### Prompt styles
@@ -262,26 +264,26 @@ This is a small robustness check (30 pairs), so I would not draw strong conclusi
 
 I used paired exact McNemar tests because each model answers the same 180 items. The table shows selected key comparisons; full results are in `results/significance_tests.csv`. Accuracy difference is `(b_only - a_only) / 180`; positive means B is better.
 
-| Type | A | B | A-only correct | B-only correct | Acc. diff (B-A) | p-value |
-|---|---|---|---:|---:|---:|---:|
-| Strategy | llama3:latest zero_shot | llama3:latest few_shot | 6 | 23 | +0.0944 | 0.0023 |
-| Strategy | llama3:latest zero_shot | llama3:latest cot | 27 | 12 | -0.0833 | 0.0237 |
-| Strategy | mistral:7b zero_shot | mistral:7b few_shot | 2 | 11 | +0.0500 | 0.0225 |
-| Strategy | mistral:7b zero_shot | mistral:7b cot | 2 | 15 | +0.0722 | 0.0023 |
-| Strategy | mixtral:8x7b zero_shot | mixtral:8x7b few_shot | 6 | 20 | +0.0778 | 0.0094 |
-| Strategy | qwen2.5:7b zero_shot | qwen2.5:7b few_shot | 1 | 8 | +0.0389 | 0.0391 |
-| Strategy | unsloth 4-bit mirror zero_shot | unsloth 4-bit mirror few_shot | 2 | 32 | +0.1667 | <0.0001 |
-| Model | llama3:latest zero_shot | unsloth 4-bit mirror zero_shot | 8 | 3 | -0.0278 | 0.2266 |
-| Model | mixtral:8x7b few_shot | qwen2.5:7b few_shot | 16 | 7 | -0.0500 | 0.0931 |
-| Model | mistral:7b zero_shot | qwen2.5:7b zero_shot | 39 | 7 | -0.1778 | <0.0001 |
+| Type | A | B | A-only correct | B-only correct | Acc. diff (B-A) | p-value | Holm p (10 key tests) |
+|---|---|---|---:|---:|---:|---:|---:|
+| Strategy | llama3:latest zero_shot | llama3:latest few_shot | 6 | 23 | +0.0944 | 0.0023 | 0.0184 |
+| Strategy | llama3:latest zero_shot | llama3:latest cot | 27 | 12 | -0.0833 | 0.0237 | 0.1125 |
+| Strategy | mistral:7b zero_shot | mistral:7b few_shot | 2 | 11 | +0.0500 | 0.0225 | 0.1125 |
+| Strategy | mistral:7b zero_shot | mistral:7b cot | 2 | 15 | +0.0722 | 0.0023 | 0.0184 |
+| Strategy | mixtral:8x7b zero_shot | mixtral:8x7b few_shot | 6 | 20 | +0.0778 | 0.0094 | 0.0564 |
+| Strategy | qwen2.5:7b zero_shot | qwen2.5:7b few_shot | 1 | 8 | +0.0389 | 0.0391 | 0.1173 |
+| Strategy | unsloth 4-bit mirror zero_shot | unsloth 4-bit mirror few_shot | 2 | 32 | +0.1667 | <0.0001 | <0.0010 |
+| Model | llama3:latest zero_shot | unsloth 4-bit mirror zero_shot | 8 | 3 | -0.0278 | 0.2266 | 0.2266 |
+| Model | mixtral:8x7b few_shot | qwen2.5:7b few_shot | 16 | 7 | -0.0500 | 0.0931 | 0.1862 |
+| Model | mistral:7b zero_shot | qwen2.5:7b zero_shot | 39 | 7 | -0.1778 | <0.0001 | <0.0010 |
 
-**Interpretation note:** p-values are uncorrected and reported as exploratory guidance because this is a class project with many possible comparisons. For confirmatory claims, apply multiple-comparison correction (e.g., Holm) and report confidence intervals/effect sizes for the pre-registered comparisons.
+**Interpretation note:** Raw p-values are from paired exact McNemar tests. Holm-adjusted p-values are shown for this pre-selected set of 10 key comparisons; after correction, the strongest effects remain clear (Llama3 few-shot gain, Mistral CoT gain, Unsloth few-shot gain, Qwen vs Mistral zero-shot), while some smaller effects become non-significant. Full uncorrected results are in `results/significance_tests.csv`.
 
 ### Error analysis (exploratory, heuristic)
 
 The error labels in `results/error_attribution.csv` are **rule-based heuristics**, not human-validated causal diagnoses. I treat them as exploratory.
 
-**Manual spot-audit (agent-assisted, 40-item stratified sample):** I sampled 40 errors across models/categories/strategies from `results/all_predictions.csv` and manually reviewed whether the heuristic `error_type` was plausible. **38/40** were clear matches; **2/40** were borderline but related (a conditional-filter presupposition case labeled `negation_scope_failure`, and a suppositional non-entailment case labeled `factivity_overgeneralization`). This supports using the heuristic labels as rough diagnostic signals, but it is **not** an independent human audit.
+**Manual spot-audit (agent-assisted, 60-item stratified sample):** I sampled 60 errors across models/categories/strategies from `results/all_predictions.csv` and manually reviewed whether the heuristic `error_type` was plausible. **52/60** were clear matches; **8/60** were borderline but related (mostly scope/filter/presupposition cases mapped to the nearest available heuristic label, e.g. conditional/disjunctive filter or suppositional cases). No clearly wrong labels were found in this sample. This supports using the heuristic labels as rough diagnostic signals, but it is **not** an independent human audit.
 
 - **World-knowledge over-entailment** was the most common error for weaker models, especially Llama3 and Mistral. That matches the high false positive rates.
 - **Negation/presupposition/factivity errors** appeared across models, showing that logical scope and trigger handling are still difficult.
@@ -321,11 +323,19 @@ python -m src.evaluate --backend ollama --model llama3:8b
 python -m src.analyze
 ```
 
-## 10. Limits of this report
+## 10. Limits and threats to validity
 
 I want to be clear about what this report does and does not cover. I ran real tests for four local Ollama models (`llama3:latest`, `mistral:7b`, `mixtral:8x7b`, `qwen2.5:7b`), one Groq API model (`openai/gpt-oss-20b`), one Cloudflare Workers AI model (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`, an fp8-fast Llama 3.3 70B variant), and one local HF exact-logit mirror run (`unsloth/llama-3-8b-Instruct-bnb-4bit`, 4-bit quantized, RTX 4060, `zero_shot`/`few_shot`). The code and data checks pass.
 
-What is still missing: OpenAI GPT proposal models (quota/deprecation), the official gated `meta-llama/Meta-Llama-3-8B-Instruct` weights (approval pending; the HF exact-logit check currently uses an ungated 4-bit mirror instead), and independent human agreement scores. OpenRouter free-model runs were also limited by authentication/quota. The dataset is still small, and some labels are theory-dependent. These gaps should be closed before a final submission.
+**Main threats to validity:**
+- **Label validity**: No independent inter-annotator agreement; 4 contested items are flagged, but single-team authorship remains a risk.
+- **Construct coverage**: 180 items cover three inference types but cannot represent all linguistic phenomena; results are benchmark-specific.
+- **Model/substitute validity**: Cloudflare fp8-fast and unsloth 4-bit mirror are labeled substitutes, not identical to proposed/exact reference models.
+- **Backend comparability**: Logprobs/margins are not directly comparable across Ollama/OpenAI/HF; accuracy/F1 are the main cross-model metrics.
+- **Statistical scope**: Multiple comparisons increase false-positive risk; Holm correction is reported for key pre-selected tests, but the study is still exploratory.
+- **Error attribution**: Heuristic labels were spot-audited (60 items, agent-assisted), not independently human-validated.
+
+What is still missing externally: OpenAI GPT proposal models (quota/deprecation), official gated `meta-llama/Meta-Llama-3-8B-Instruct` weights (approval pending), and independent human agreement scores. These gaps should be closed before treating the results as strong evidence beyond this class project.
 
 ## 11. Final thoughts
 
@@ -341,7 +351,7 @@ The runs we do have already show useful patterns. Qwen2.5:7b performed best over
 - [x] Reproducible code with tests (`13 passed`).
 - [x] Run manifests, caches, raw predictions, summaries, plots.
 - [x] Real runs for 7 models/configs (llama3, mistral, mixtral, qwen2.5, gpt-oss-20b via Groq, llama-3.3-70b-instruct-fp8-fast via Cloudflare, unsloth/llama-3-8b-Instruct-bnb-4bit HF 4-bit mirror exact-logit on RTX 4060).
-- [x] Significance tests and error attribution.
+- [x] Significance tests (McNemar, key Holm-corrected comparisons) and exploratory error attribution (heuristic, 60-item agent-assisted spot-audit).
 - [x] Annotation protocol/template for human agreement.
 - [x] HF exact-logit check completed on 4-bit ungated mirror (`unsloth/llama-3-8b-Instruct-bnb-4bit`, RTX 4060, `zero_shot`/`few_shot`) while gated Meta access pending.
 - [ ] Independent human inter-annotator agreement (kappa) completed by real annotators.
