@@ -1,5 +1,13 @@
 # LLMs and Linguistic Inferences
 
+## Executive summary
+
+- **Task**: Evaluate LLMs on three inference types — lexical entailment, presupposition, and plausible non-entailment — using a balanced 180-item benchmark (90 Yes/90 No) plus 30 perturbation pairs.
+- **Runs completed**: 7 model configs across Ollama, Groq, Cloudflare, and local HF (4-bit unsloth mirror for exact logits). Best observed: `@cf/meta/llama-3.3-70b-instruct-fp8-fast` (94–97% acc); strongest small local: `qwen2.5:7b` (87–91%).
+- **Main finding**: Plausible non-entailment is the hardest category; weaker models show high false-positive/over-entailment rates. Few-shot often helps; CoT effects are model-dependent.
+- **HF exact-logit check**: Completed on `unsloth/llama-3-8b-Instruct-bnb-4bit` (RTX 4060, 4-bit, direct prompts). Official gated `meta-llama/Meta-Llama-3-8B-Instruct` still pending.
+- **Key gaps**: No independent human inter-annotator agreement; OpenAI GPT proposal models not run; dataset small and partly theory-dependent. Results should be read as class-project evidence, not general certification.
+
 ## 1. Project overview
 
 This project looks at a simple question: when a large language model gives a fluent answer, does it actually understand the meaning behind the words? I focus on basic inference tasks where the answer should follow from the text, not from guesses or outside knowledge.
@@ -35,6 +43,13 @@ I built a small benchmark with **180 items total**. The data is balanced so the 
 
 I also created **30 perturbation pairs** (60 rows total). These are small edits to original items, used to check whether a model gives stable answers when the wording changes slightly.
 
+### Dataset construction
+
+- **Source/authoring**: Items were authored for this project, inspired by linguistic inference categories discussed in the course/proposal literature; I did not copy benchmark items from published datasets.
+- **Balancing**: Each category has 30 Yes and 30 No items (60 per category, 180 total) to avoid class/category imbalance.
+- **Label review**: Labels were checked against the intended linguistic reading; 4 theory-dependent cases are kept but flagged as `contested` and reported separately in sensitivity analysis.
+- **Known risk**: Single-team authorship can introduce blind spots; independent human annotation is still required before treating labels as validated gold.
+
 ### Data quality steps
 
 I tried to make the dataset clean and defensible:
@@ -66,7 +81,22 @@ I ran real evaluations through Ollama on four models: `llama3:latest`, `mistral:
 
 On top of that, I ran an **exact-logit Hugging Face check** on `unsloth/llama-3-8b-Instruct-bnb-4bit`. This is a 4-bit quantized, ungated mirror of Meta-Llama-3-8B-Instruct. I ran it locally on an RTX 4060 with `--load-in-4bit --strategies zero_shot few_shot` while official gated access to `meta-llama/Meta-Llama-3-8B-Instruct` was still pending. For direct prompts, this run gives exact next-token log-probabilities (`prob_yes`, `prob_no`, `logprob_margin`).
 
-I tried a free OpenRouter model as well, but the key in `apikeys.env` did not authenticate for OpenRouter chat completions. I still have not run every model named in the original proposal. The main gaps are the OpenAI GPT models (quota/deprecation) and the official gated Meta HF weights (approval still pending). The numbers below all come from saved result files.
+I tried a free OpenRouter model as well, but the key in `apikeys.env` did not authenticate for OpenRouter chat completions. The table below summarizes proposal coverage and run status.
+
+### Proposal vs. completed runs
+
+| Proposed / target model | Status | What was run | Notes |
+|---|---|---|---|
+| Llama 3 8B (Ollama/local) | Completed (variant) | `llama3:latest` via Ollama, 180×3 + 30 perturbations | Not pinned to `llama3:8b` tag in saved run; manifest records exact tag. |
+| Mistral 7B | Completed | `mistral:7b` via Ollama, 180×3 + 30 perturbations | — |
+| Mixtral 8x7B | Completed | `mixtral:8x7b` via Ollama, 180×3 + 30 perturbations | — |
+| Llama 3.3 70B / 70B-class | Completed with labeled substitute | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` via Cloudflare Workers AI | fp8-fast quantized variant; not local/HF exact same weights/runtime. Local `llama3.3:70b` attempt failed with Ollama 500 (resource limit). |
+| GPT-4o | Blocked | — | OpenAI API quota/billing constraint. |
+| GPT-3.5-turbo / current replacement | Blocked | — | Original model deprecated; replacement not run due to quota/cost. |
+| Meta-Llama-3-8B-Instruct (HF exact-logit) | Completed with labeled substitute | `unsloth/llama-3-8b-Instruct-bnb-4bit` via HF transformers + bitsandbytes 4-bit, RTX 4060, `zero_shot`/`few_shot` | Ungated 4-bit mirror; exact next-token `prob_yes/prob_no/logprob_margin` for direct prompts. Official gated `meta-llama/Meta-Llama-3-8B-Instruct` pending Meta approval. |
+| Extra (not in proposal) | Completed | `qwen2.5:7b` (Ollama), `openai/gpt-oss-20b` (Groq) | Clearly labeled as extra/non-proposal runs. |
+
+The numbers below come from saved result files.
 
 ### Prompt styles
 
@@ -83,6 +113,20 @@ All prompts share the same task definition. I also fixed the random seed to `1` 
 - For direct prompts, the code reads the Yes/No answer.
 - For chain-of-thought, only `Final Answer: Yes` or `Final Answer: No` counts. Anything else is marked `Invalid`.
 - Invalid answers count as wrong, but I also track them separately so formatting problems are visible.
+
+### Evaluation protocol (key settings)
+
+| Setting | Value / rule |
+|---|---|
+| Seed | `1` where backend supports it |
+| Temperature | `0.0` (deterministic decoding) |
+| Direct prompt output | Parsed Yes/No; HF uses exact next-token log-prob over Yes/No variants; Ollama/OpenAI use top-logprob approximations where available |
+| CoT output | Only `Final Answer: Yes/No` accepted; otherwise `Invalid` |
+| Max tokens | 400 for CoT, 64 for direct (backend defaults/wrappers may vary) |
+| Cache | JSONL per model/split; rerun only missing/stale (content-hash guarded) |
+| Comparability | Compare accuracy/F1 across models; compare logprob margins only within same backend/weights/runtime |
+
+> **Comparability caveat:** Ollama, Groq, Cloudflare, and HF mirror runs differ in weights, quantization, runtime, and logprob availability. I treat cross-backend logprob margins as non-comparable; plain Yes/No accuracy and F1 are the main cross-model metrics.
 
 ## 5. Metrics
 
@@ -216,19 +260,26 @@ This is a small robustness check (30 pairs), so I would not draw strong conclusi
 
 ### Statistical significance (McNemar, paired exact test)
 
-I used paired exact McNemar tests because each model answers the same items. Some differences that look small are still meaningful, and some are not.
+I used paired exact McNemar tests because each model answers the same 180 items. The table shows selected key comparisons; full results are in `results/significance_tests.csv`. Accuracy difference is `(b_only - a_only) / 180`; positive means B is better.
 
-- **Llama3:latest**: few-shot was significantly better than zero-shot (p=0.0023). Zero-shot was significantly better than CoT (p=0.0237).
-- **Mistral:7b**: CoT (p=0.0023) and few-shot (p=0.0225) were significantly better than zero-shot.
-- **Mixtral:8x7b**: few-shot was significantly better than zero-shot (p=0.0094); CoT vs zero-shot was not significant (p=0.8555).
-- **Qwen2.5:7b**: few-shot was significantly better than zero-shot (p=0.0391); CoT vs zero-shot was not significant (p=0.1460).
-- **Model comparisons**: Qwen2.5:7b was significantly better than Llama3 and Mistral in all tested strategies, and better than Mixtral in zero-shot and CoT; Mixtral vs Qwen few-shot was close but not significant at 0.05 (p=0.0931). Mistral vs Mixtral CoT was not significant (p=1.0).
+| Type | A | B | A-only correct | B-only correct | Acc. diff (B-A) | p-value |
+|---|---|---|---:|---:|---:|---:|
+| Strategy | llama3:latest zero_shot | llama3:latest few_shot | 6 | 23 | +0.0944 | 0.0023 |
+| Strategy | llama3:latest zero_shot | llama3:latest cot | 27 | 12 | -0.0833 | 0.0237 |
+| Strategy | mistral:7b zero_shot | mistral:7b few_shot | 2 | 11 | +0.0500 | 0.0225 |
+| Strategy | mistral:7b zero_shot | mistral:7b cot | 2 | 15 | +0.0722 | 0.0023 |
+| Strategy | mixtral:8x7b zero_shot | mixtral:8x7b few_shot | 6 | 20 | +0.0778 | 0.0094 |
+| Strategy | qwen2.5:7b zero_shot | qwen2.5:7b few_shot | 1 | 8 | +0.0389 | 0.0391 |
+| Strategy | unsloth 4-bit mirror zero_shot | unsloth 4-bit mirror few_shot | 2 | 32 | +0.1667 | <0.0001 |
+| Model | llama3:latest zero_shot | unsloth 4-bit mirror zero_shot | 8 | 3 | -0.0278 | 0.2266 |
+| Model | mixtral:8x7b few_shot | qwen2.5:7b few_shot | 16 | 7 | -0.0500 | 0.0931 |
+| Model | mistral:7b zero_shot | qwen2.5:7b zero_shot | 39 | 7 | -0.1778 | <0.0001 |
 
-Full results are in `results/significance_tests.csv`.
+**Interpretation note:** p-values are uncorrected and reported as exploratory guidance because this is a class project with many possible comparisons. For confirmatory claims, apply multiple-comparison correction (e.g., Holm) and report confidence intervals/effect sizes for the pre-registered comparisons.
 
-### Error analysis (exploratory)
+### Error analysis (exploratory, heuristic)
 
-The error labels are heuristic (rule-based), so I treat them as exploratory, not final truth. Still, the pattern is clear:
+The error labels in `results/error_attribution.csv` are **rule-based heuristics**, not human-validated causal diagnoses. I treat them as exploratory. I did a small manual spot-check of sampled errors (e.g., unsloth zero-shot: manner-verb entailment misses, negation-scope failures on negated hypernyms, upward-monotonicity/reverse-hypernym over-acceptance) and the heuristic labels looked plausible in those cases, but this is **not** a full human audit.
 
 - **World-knowledge over-entailment** was the most common error for weaker models, especially Llama3 and Mistral. That matches the high false positive rates.
 - **Negation/presupposition/factivity errors** appeared across models, showing that logical scope and trigger handling are still difficult.

@@ -134,19 +134,30 @@ def parse_markdown(md_text):
                 i += 1
             if len(rows) >= 2 and all(set(c) <= set('-: ') for c in ''.join(rows[1])):
                 rows = [rows[0]] + rows[2:]
+            ncols = max(1, len(rows[0]))
+            wide = ncols >= 7
+            cell_style = ParagraphStyle('CellW', parent=styles['cell'], fontSize=6.3 if wide else 7.2, leading=8.0 if wide else 9)
+            cellh_style = ParagraphStyle('CellHW', parent=styles['cellh'], fontSize=6.3 if wide else 7.2, leading=8.0 if wide else 9)
             data = []
             for r_idx, row in enumerate(rows):
-                st = styles['cellh'] if r_idx == 0 else styles['cell']
+                st = cellh_style if r_idx == 0 else cell_style
                 data.append([Paragraph(inline_md(c), st) for c in row])
-            n = max(1, len(data[0]))
             available = A4[0] - 50*mm
-            t = Table(data, colWidths=[available / n] * n, repeatRows=1)
+            if ncols >= 7:
+                # Give first column extra width for model names, rest equal
+                first = available * 0.28
+                rest = (available - first) / max(1, ncols - 1)
+                col_widths = [first] + [rest] * (ncols - 1)
+            else:
+                col_widths = [available / ncols] * ncols
+            t = Table(data, colWidths=col_widths, repeatRows=1)
             t.setStyle(TableStyle([
                 ('BACKGROUND', (0,0), (-1,0), UBA_BLUE),
                 ('ROWBACKGROUNDS', (0,1), (-1,-1), [colors.white, UBA_LIGHT]),
                 ('GRID', (0,0), (-1,-1), 0.25, colors.HexColor('#9BB3C9')),
                 ('VALIGN', (0,0), (-1,-1), 'TOP'),
-                ('PADDING', (0,0), (-1,-1), 3),
+                ('PADDING', (0,0), (-1,-1), 2 if wide else 3),
+                ('FONTSIZE', (0,0), (-1,-1), 6.3 if wide else 7.2),
             ]))
             story.append(t)
             story.append(Spacer(1, 2*mm))
