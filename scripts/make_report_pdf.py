@@ -58,9 +58,14 @@ def header_footer(c: canvas.Canvas, doc):
 
 def build_cover(story):
     if LOGO.exists():
-        img = Image(str(LOGO), width=120*mm, height=29*mm)
+        from PIL import Image as PILImage
+        with PILImage.open(str(LOGO)) as _im:
+            iw, ih = _im.size
+        logo_w = 55 * mm
+        logo_h = logo_w * (ih / iw)
+        img = Image(str(LOGO), width=logo_w, height=logo_h)
         img.hAlign = 'CENTER'
-        story.append(Spacer(1, 20*mm))
+        story.append(Spacer(1, 18*mm))
         story.append(img)
     story.append(Spacer(1, 18*mm))
     story.append(Paragraph('LLMs and Linguistic Inferences', styles['cover_title']))

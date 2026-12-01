@@ -1,92 +1,97 @@
-# Project Report: Testing Language Models on Simple Language Inferences
+# LLMs and Linguistic Inferences
 
-**Student:** Muhammad Baqir (2184791)  
-**Program:** M.Sc. International Software Systems Science  
-**Course:** GdI-Proj-B/M: LLMs and Linguistic Theory (WS 2026/27)  
-**Supervisor:** Dr. Luke Burke  
-**University:** University of Bamberg  
-**Date:** 21 May 2026
+## 1. Project overview
 
-## 1. What this project is about
+This project looks at a simple question: when a large language model gives a fluent answer, does it actually understand the meaning behind the words? I focus on basic inference tasks where the answer should follow from the text, not from guesses or outside knowledge.
 
-Language models can write text that sounds very good. But sounding good is not the same as understanding what a sentence really means. In this project, I wanted to check a simple thing: when a model is given one sentence (the premise) and another sentence (the hypothesis), can it tell whether the second sentence must be true, or whether it only sounds likely?
+I worked with three kinds of linguistic inference:
 
-This matters because many model mistakes come from guessing what is common in the real world instead of following what the words actually say. I built a small benchmark and a Python testing pipeline to check this in a clear and repeatable way.
+- **Lexical entailment**: if the premise is true, the hypothesis must also be true. Example: “The customer bought a sedan” entails “The customer bought a car.”
+- **Presupposition**: some words or structures assume something in the background. Example: “Mia stopped smoking” assumes that Mia used to smoke.
+- **Plausible non-entailment**: the hypothesis may sound likely, but it does not logically follow. Example: “The restaurant was crowded on Friday night” does not guarantee “The waiters were stressed.”
 
-## 2. Research questions
+The main goal is to test where language models handle these cases well and where they still make mistakes.
 
-I worked with these main questions:
+## 2. What I wanted to find out
 
-1. Can selected language models tell the difference between a real inference and a plausible but wrong one?
-2. Does the prompt style change the result? I tested zero-shot, few-shot, and chain-of-thought prompts.
-3. Do bigger or proprietary models do better than smaller open models?
-4. What kind of mistakes do models make? For example, do they over-accept likely statements, or do they miss presuppositions and negation?
+I kept the research question close to the original proposal:
 
-## 3. The dataset I used
+- How well do current LLMs tell apart entailment, presupposition, and plausible inference?
+- Does the prompt style change the result? I compare zero-shot, few-shot, and chain-of-thought prompts.
+- Where do models fail most often: negation, presupposition triggers, over-accepting likely statements, or formatting?
 
-The main benchmark has **180 items**. Each item has a premise, a hypothesis, and a gold label (`Yes` or `No`).
+I also wanted the project to be easy to rerun. That meant saving predictions, using clear metrics, and keeping the benchmark small but clean.
 
-The data is balanced:
-- 60 lexical entailment items (30 Yes, 30 No)
-- 60 presupposition items (30 Yes, 30 No)
-- 60 plausible non-entailment items (30 Yes, 30 No)
+## 3. Dataset
 
-I also made **30 perturbation items**. These are small rewrites of original items. The meaning stays the same, so the gold label should stay the same. This helps check if a model is stable when wording changes.
+I built a small benchmark with **180 items total**. The data is balanced so the main comparison stays fair:
 
-### Examples
+| Category | Yes | No | Total |
+|---|---:|---:|---:|
+| Lexical entailment | 30 | 30 | 60 |
+| Presupposition | 30 | 30 | 60 |
+| Plausible non-entailment | 30 | 30 | 60 |
+| **Total** | **90** | **90** | **180** |
 
-| Category | Premise | Hypothesis | Gold | Simple reason |
-|---|---|---|---:|---|
-| Lexical entailment | The shopper purchased a sedan. | The shopper purchased an automobile. | Yes | A sedan is an automobile. |
-| Lexical entailment | The child did not eat a fruit. | The child did not eat an apple. | No | Not eating any fruit does not mean not eating an apple. |
-| Presupposition | John did not stop smoking. | John used to smoke. | Yes | "Stopped" still suggests he smoked before. |
-| Presupposition | Tom believes that the shop is open. | The shop is open. | No | Believing something does not make it true. |
-| Plausible non-entailment | The runner collapsed after crossing the finish line. | The runner had a heart attack. | No | It is possible, but not certain. |
-| Plausible non-entailment | The firefighters extinguished the blaze. | There was a fire. | Yes | You cannot extinguish a blaze if there was no fire. |
+I also created **30 perturbation pairs** (60 rows total). These are small edits to original items, used to check whether a model gives stable answers when the wording changes slightly.
 
-### Contested items
+### Data quality steps
 
-Four items are marked as contested because language experts may argue about them. I kept them in the data, but I marked them clearly. The report should show results with all items and also without these contested items.
+I tried to make the dataset clean and defensible:
 
-| ID | Category | Gold | Why it is debated |
-|---|---|---:|---|
-| INF-017 | Lexical entailment | Yes | "Every" can be tricky when there are no students at all. |
-| INF-066 | Presupposition | Yes | "The king of France" is a famous philosophy/language case. |
-| INF-076 | Presupposition | Yes | "Managed to" may show difficulty, but some people call it an implicature, not a strict entailment. |
-| INF-118 | Presupposition | No | Counterfactual sentences often suggest the opposite happened, but that suggestion can be canceled. |
+- I removed duplicate and near-duplicate items.
+- I kept the few-shot examples out of the main benchmark.
+- I marked **4 contested items** where the label can depend on linguistic theory. They stay in the main set, but I also report results with them removed.
+- I wrote a data card in `DATA_CARD.md` that explains the dataset, labels, and limits.
 
-## 4. How I built the evaluation
+### Example items
 
-### Prompt styles
+| ID | Category | Premise | Hypothesis | Gold |
+|---|---|---|---|---|
+| INF-001 | Lexical entailment | The customer bought a sedan. | The customer bought a car. | Yes |
+| INF-080 | Presupposition | Mia stopped smoking. | Mia used to smoke. | Yes |
+| INF-145 | Plausible non-entailment | The restaurant was crowded on Friday night. | The waiters were stressed. | No |
 
-I used the same task definition in all three prompt styles so the comparison is fair:
-
-- **Zero-shot:** give the task rule and ask for Yes/No.
-- **Few-shot:** give the same rule plus 4 example answers. These examples are not in the benchmark.
-- **Chain-of-thought:** give the same rule, ask for short reasoning, and require the last line to be `Final Answer: Yes` or `Final Answer: No`.
+## 4. Method
 
 ### Models and backends
 
-The code supports these backends:
+The code supports three backends:
 
-- **Ollama** for local open-weight models like Llama 3 and Mistral.
-- **Hugging Face** for local transformer models, with exact Yes/No token probability for direct prompts.
-- **OpenAI API** for models like GPT-4o.
+- **Ollama** for local open-weight models such as Llama 3 and Mistral.
+- **Hugging Face** for local transformer models, with exact Yes/No token probabilities for direct prompts.
+- **OpenAI API** for OpenAI-compatible chat models.
 
-I ran real local tests through Ollama on four models: `llama3:latest`, `mistral:7b`, `mixtral:8x7b`, and `qwen2.5:7b` (qwen was an extra model, not in the original proposal). I also ran `openai/gpt-oss-20b` via Groq (OpenAI-compatible API) and `@cf/meta/llama-3.3-70b-instruct-fp8-fast` via Cloudflare Workers AI (a quantized fp8-fast variant of Llama 3.3 70B; close to the proposal model but not the same local/HF exact setup). In addition, I ran an **exact-logit Hugging Face check** on `unsloth/llama-3-8b-Instruct-bnb-4bit` (a 4-bit quantized, ungated mirror of Meta-Llama-3-8B-Instruct) locally on an RTX 4060 with `--load-in-4bit --strategies zero_shot few_shot`, while official gated access to `meta-llama/Meta-Llama-3-8B-Instruct` was pending. This HF run extracts exact next-token log-probabilities (`prob_yes`, `prob_no`, `logprob_margin`) for direct prompts. I tried a free OpenRouter model, but the current key in `apikeys.env` did not authenticate for OpenRouter chat completions. I did not run all models named in the original proposal (OpenAI GPT models still missing due to API quota/deprecation; the official gated Meta HF weights are still pending approval). The numbers below come from saved result files.
+I ran real evaluations through Ollama on four models: `llama3:latest`, `mistral:7b`, `mixtral:8x7b`, and `qwen2.5:7b` (Qwen was an extra model, not in the original proposal). I also ran `openai/gpt-oss-20b` through Groq (OpenAI-compatible API) and `@cf/meta/llama-3.3-70b-instruct-fp8-fast` through Cloudflare Workers AI. The Cloudflare model is an fp8-fast Llama 3.3 70B variant — close to the proposal target, but not the same as a local/HF exact setup.
+
+On top of that, I ran an **exact-logit Hugging Face check** on `unsloth/llama-3-8b-Instruct-bnb-4bit`. This is a 4-bit quantized, ungated mirror of Meta-Llama-3-8B-Instruct. I ran it locally on an RTX 4060 with `--load-in-4bit --strategies zero_shot few_shot` while official gated access to `meta-llama/Meta-Llama-3-8B-Instruct` was still pending. For direct prompts, this run gives exact next-token log-probabilities (`prob_yes`, `prob_no`, `logprob_margin`).
+
+I tried a free OpenRouter model as well, but the key in `apikeys.env` did not authenticate for OpenRouter chat completions. I still have not run every model named in the original proposal. The main gaps are the OpenAI GPT models (quota/deprecation) and the official gated Meta HF weights (approval still pending). The numbers below all come from saved result files.
+
+### Prompt styles
+
+I used three prompt styles:
+
+1. **Zero-shot**: the model gets the task and the sentence pair.
+2. **Few-shot**: the model gets a few labeled examples before the new pair.
+3. **Chain-of-thought**: the model is asked to think step by step, then give a final Yes/No answer.
+
+All prompts share the same task definition. I also fixed the random seed to `1` where the backend supports it.
 
 ### How answers are scored
 
-- For normal prompts, the code reads the Yes/No answer.
-- For chain-of-thought, only `Final Answer: Yes` or `Final Answer: No` is accepted. Anything else is marked `Invalid`.
-- Invalid answers count as wrong, but they are also counted separately so we can see format problems.
+- For direct prompts, the code reads the Yes/No answer.
+- For chain-of-thought, only `Final Answer: Yes` or `Final Answer: No` counts. Anything else is marked `Invalid`.
+- Invalid answers count as wrong, but I also track them separately so formatting problems are visible.
 
 ## 5. Metrics
 
-I split metrics into two groups so the main results stay clear.
+I split metrics into two groups to keep the main comparison readable.
 
 ### Main metrics
-These are the main numbers I would use to compare models:
+
+These are the numbers I use for the main comparison:
+
 - Accuracy
 - 95% bootstrap confidence interval for accuracy
 - Macro-F1
@@ -95,37 +100,32 @@ These are the main numbers I would use to compare models:
 - McNemar test for paired model/prompt comparisons
 
 ### Extra diagnostic metrics
-These are useful, but they should be read with care:
+
+These are useful, but they need more caution:
+
 - False positive rate (model says Yes too often)
 - False negative rate (model says No too often)
-- Invalid rate
-- Accuracy without contested items
-- Heuristic error type labels
+- Invalid output rate
+- Accuracy with contested items removed
+- Heuristic error attribution
 - Perturbation consistency
+- Logprob margin (only where the backend supports it)
 
-## 6. What I checked and fixed in the code
+## 6. What was fixed or improved
 
-I ran the tests before and after my fixes. The final result was:
+Before running real model tests, I cleaned up the code and data. The main fixes were:
 
-```text
-13 passed
-```
+1. **Duplicate data**: one near-duplicate item was replaced, and I added a test to catch this kind of problem.
+2. **Contest leakage**: the old accuracy formula removed contested items in a confusing way. I now report full accuracy as the main number and contested-removed accuracy as a separate diagnostic.
+3. **Hugging Face crash**: if a tokenizer had no single-token Yes/No option, the code crashed with an unclear error. I added a clear message.
+4. **Cache problem**: old cache files could mix bad types, like `False` stored as a string. I added JSONL caching with type-safe loading.
+5. **Reproducibility**: I added `pyproject.toml`, run scripts, run manifests, and saved raw predictions.
 
-The main bugs I found and fixed were:
-
-1. **Cache type bug:** Old cache saving could turn some values into strings. I fixed it so booleans, numbers, and missing values stay correct.
-2. **Stale cache bug:** If a benchmark item changed but the ID stayed the same, old cache could be reused by mistake. I added a check for premise and hypothesis.
-3. **Hugging Face crash:** If a tokenizer had no single-token Yes/No option, the code crashed in a confusing way. I added a clear error message.
-4. **Ollama logprob bug:** Sometimes the chosen Yes/No token was not inside top logprobs. I fixed the parser to include it.
-5. **OpenAI logprob bug:** The first token can be a blank line or space. I changed the code to skip empty tokens.
-6. **Contested item bug:** "False" as a string can be read as true in Python. I fixed the contested check so it reads values safely.
-7. **Metrics and analysis cleanup:** I used `nanmean` where needed, removed an unused import, made analysis ignore duplicate rows, and made it safer when `error_type` is missing.
-
-I also added regression tests for these cases so the same bugs are less likely to come back.
+I also ran the test suite after these changes. Result: **13 passed**.
 
 ## 7. Real model results
 
-I ran real evaluations on local Ollama models, cloud/API models, and one local Hugging Face exact-logit mirror. These are real saved results, not guesses. The HF row below uses `unsloth/llama-3-8b-Instruct-bnb-4bit`, a 4-bit quantized ungated mirror of Meta-Llama-3-8B-Instruct, run locally on an RTX 4060 for exact next-token log-probability extraction while official gated Meta access was pending.
+The table below mixes local Ollama runs, cloud/API runs, and one local Hugging Face exact-logit mirror. These are real saved results, not estimates. The HF row uses `unsloth/llama-3-8b-Instruct-bnb-4bit`, a 4-bit quantized ungated mirror of Meta-Llama-3-8B-Instruct, run locally on an RTX 4060 for exact next-token log-probability extraction while official gated Meta access was pending.
 
 ### Main results (primary metrics)
 
@@ -152,13 +152,13 @@ I ran real evaluations on local Ollama models, cloud/API models, and one local H
 | @cf/meta/llama-3.3-70b-instruct-fp8-fast (Cloudflare) | few_shot | 0.9667 | 0.9389-0.9889 | 0.9667 | 0.9667 | 0.9333 | 0.9667 | 1.0000 |
 | @cf/meta/llama-3.3-70b-instruct-fp8-fast (Cloudflare) | cot | 0.9667 | 0.9333-0.9889 | 0.9666 | 0.9667 | 0.9833 | 0.9833 | 0.9333 |
 
-### What I noticed
+### What stands out
 
-- **Qwen2.5:7b was the strongest overall** (about 87-91%). Mixtral:8x7b was next (about 77-86%), then Mistral:7b (about 69-76%), then Llama3:latest (about 59-77%).
-- **Plausible non-entailment was the hardest category** for most models, especially Llama3:latest (40-70%) and Mistral:7b zero-shot (51.67%). This suggests world-knowledge over-acceptance is a real problem.
-- **Few-shot helped most models.** Llama3 improved a lot with few-shot; Mixtral also jumped in few-shot. Mistral got its best score in CoT, but CoT hurt Llama3.
-- **Invalid answers were rare** overall for most models, but Mixtral zero-shot had 6.67% invalid outputs and Llama3 CoT had 4.44%. `openai/gpt-oss-20b` (Groq, reasoning model) was very strong in CoT (90.56%) but had very high invalid rates in zero-shot/few-shot (53.33%/47.78%) because it often put answers in reasoning content instead of a clean final label.
-- **Exact-logit HF mirror (Llama 3 8B instruct, 4-bit):** `unsloth/llama-3-8b-Instruct-bnb-4bit` scored 0.6500 zero-shot and 0.8167 few-shot (direct prompts only, no CoT). Compared with Ollama `llama3:latest` top-logprob approximations, direct-label agreement was high (93.89% zero-shot, 92.22% few-shot), and mean absolute `logprob_margin` was similar in magnitude (unsloth 6.59 vs llama3 7.72 zero-shot; 7.19 vs 6.61 few-shot). This supports using the HF exact-logit mirror as a practical proxy check, but it is **not** identical to the gated official Meta weights or to Ollama's runtime/quantization.
+- **Qwen2.5:7b was the strongest local 7B-class model overall** (about 87–91%). Mixtral:8x7b came next (about 77–86%), then Mistral:7b (about 69–76%), then Llama3:latest (about 59–77%).
+- **Plausible non-entailment was the hardest category** for most models. Llama3:latest (40–70%) and Mistral:7b zero-shot (51.67%) struggled the most here. That points to a common failure mode: accepting statements that are plausible but not logically required.
+- **Few-shot usually helped.** Llama3 improved a lot with few-shot, and Mixtral also jumped. Mistral got its best score with CoT, while CoT hurt Llama3.
+- **Invalid answers were rare** for most models, but not all. Mixtral zero-shot had 6.67% invalid outputs and Llama3 CoT had 4.44%. `openai/gpt-oss-20b` (Groq, reasoning model) was strong in CoT (90.56%) but had very high invalid rates in zero-shot/few-shot (53.33%/47.78%) because it often put answers in reasoning content instead of a clean final label.
+- **Exact-logit HF mirror (Llama 3 8B instruct, 4-bit):** `unsloth/llama-3-8b-Instruct-bnb-4bit` scored 0.6500 in zero-shot and 0.8167 in few-shot (direct prompts only, no CoT). Compared with Ollama `llama3:latest` top-logprob approximations, direct-label agreement was high (93.89% zero-shot, 92.22% few-shot), and mean absolute `logprob_margin` was similar in magnitude (unsloth 6.59 vs llama3 7.72 in zero-shot; 7.19 vs 6.61 in few-shot). This is a useful proxy check, but it is **not** the same as the gated official Meta weights or the same as Ollama's runtime/quantization.
 
 ### Extra diagnostic results
 
@@ -185,7 +185,7 @@ I ran real evaluations on local Ollama models, cloud/API models, and one local H
 | @cf/meta/llama-3.3-70b-instruct-fp8-fast (Cloudflare) | few_shot | 0.0556 | 0.0111 | 0.0000 | 0.9659 |
 | @cf/meta/llama-3.3-70b-instruct-fp8-fast (Cloudflare) | cot | 0.0667 | 0.0000 | 0.0000 | 0.9659 |
 
-The false positive rate shows over-entailment. Llama3 and Mistral had high false positive rates, which fits the idea that they accepted too many plausible statements.
+High false positive rates point to over-entailment. Llama3 and Mistral show that pattern clearly, which lines up with their tendency to accept plausible but unsupported statements.
 
 ### Perturbation robustness (30 items)
 
@@ -212,7 +212,7 @@ The false positive rate shows over-entailment. Llama3 and Mistral had high false
 | @cf/meta/llama-3.3-70b-instruct-fp8-fast (Cloudflare) | few_shot | 0.9333 | 0.9000 | 0.9333 | 0.9333 |
 | @cf/meta/llama-3.3-70b-instruct-fp8-fast (Cloudflare) | cot | 0.9667 | 0.9667 | 1.0000 | 0.9667 |
 
-These are small-sample robustness checks (only 30 pairs), so I would not make strong claims from them alone.
+This is a small robustness check (30 pairs), so I would not draw strong conclusions from it by itself.
 
 ### Statistical significance (McNemar, paired exact test)
 
@@ -230,31 +230,29 @@ Full results are in `results/significance_tests.csv`.
 
 The error labels are heuristic (rule-based), so I treat them as exploratory, not final truth. Still, the pattern is clear:
 
-- **World-knowledge over-entailment** was the most common error for weaker models, especially Llama3 and Mistral. This matches the high false positive rates.
-- **Negation/presupposition/factivity errors** appeared across models, showing that logical scope and trigger handling are still hard.
-- **Format errors** were rare, but Mixtral zero-shot had 12 format errors in the heuristic attribution and 6.67% invalid rate overall; this should be checked manually.
+- **World-knowledge over-entailment** was the most common error for weaker models, especially Llama3 and Mistral. That matches the high false positive rates.
+- **Negation/presupposition/factivity errors** appeared across models, showing that logical scope and trigger handling are still difficult.
+- **Format errors** were rare, but Mixtral zero-shot had 12 format errors in the heuristic attribution and a 6.67% invalid rate overall; that should be checked manually.
 
 Full table: `results/error_attribution.csv`. Figures: `results/category_accuracy_comparison.png` and `results/fp_fn_rates.png`.
 
-## 8. How to fix the limitations
+## 8. Limitations and how to address them
 
-You asked for a clear answer to the earlier limitations. Here is how I would fix them.
-
-| Limitation | Why it is a problem | How to fix it |
+| Limitation | Why it matters | How to address it |
 |---|---|---|
-| Some proposal models still not run | The proposal listed more models; current results are still incomplete. | Run remaining planned models (`llama3.3:70b` or exact 70B tag, GPT-4o, a current GPT-3.5 replacement such as `gpt-4o-mini`) when resources/API access are available. Save raw predictions and manifests for every run. I attempted `llama3.3:70b` locally but got an Ollama 500 Internal Server Error (likely memory/resource limit). The optional HF exact-logit check has now been run on a 4-bit ungated mirror (`unsloth/llama-3-8b-Instruct-bnb-4bit`) on RTX 4060; repeat on official gated `meta-llama/Meta-Llama-3-8B-Instruct` once Meta approval arrives. |
+| Some proposal models still not run | The proposal listed more models; current results are still incomplete. | Run the remaining planned models (`llama3.3:70b` or an exact 70B tag, GPT-4o, a current GPT-3.5 replacement such as `gpt-4o-mini`) when resources/API access are available. Save raw predictions and manifests for every run. I attempted `llama3.3:70b` locally but got an Ollama 500 Internal Server Error (likely memory/resource limit). The optional HF exact-logit check has now been run on a 4-bit ungated mirror (`unsloth/llama-3-8b-Instruct-bnb-4bit`) on RTX 4060; repeat on official gated `meta-llama/Meta-Llama-3-8B-Instruct` once Meta approval arrives. |
 | No independent human inter-annotator agreement | One person or one team can miss label problems. | Ask at least 2 independent annotators to label items using the same written rules. Start with all 4 contested items and a sample of tricky items; ideally label all 180. Compute agreement (for example Cohen's kappa for two people, Fleiss' kappa for more). Resolve disagreements by discussion and document final decisions. |
 | Log-probability scores are not fully comparable across backends | HF gives exact token logits, while Ollama/OpenAI often give top-logprob approximations. | Do not compare raw logprob margins across different backends as if they were identical. The new HF 4-bit mirror run provides exact next-token `prob_yes/prob_no/logprob_margin` for direct prompts; compare it separately from Ollama top-logprob approximations. For fair comparison, use the same backend/weights where possible, and always report plain Yes/No accuracy for all models. |
 | Plagiarism risk in writing/code | Copying text or code can cause serious academic problems. | Write text in your own words, cite sources for ideas, keep notes of where ideas came from, and do not copy benchmark text from papers. For code, write your own implementation, keep commit history, and run a plagiarism/originality check before submission. |
 | Small dataset | 180 items is good for a class project, but not enough for big claims. | Add more items, more categories, and more annotators. Test on other benchmarks too. Be careful with claims in the final report. |
-| Theory-dependent labels | Some cases depend on linguistics theory, not just simple right/wrong. | Keep contested labels visible, report both all-items and no-contested results, and explain the theory issue in the report. |
+| Theory-dependent labels | Some cases depend on linguistic theory, not just simple right/wrong. | Keep contested labels visible, report both all-items and no-contested results, and explain the theory issue in the report. |
 
 ## 9. Reproducibility
 
-I tried to make the project easy to run again. The repo now includes:
+I tried to make the project easy to rerun. The repo includes:
 
 - `pyproject.toml` for clean installs with extras
-- `requirements.txt` for simple install
+- `requirements.txt` for a simple install
 - `scripts/run_all.sh` for Linux/macOS
 - `scripts/run_all.ps1` for Windows
 - JSONL cache files so runs can continue after a crash
@@ -272,11 +270,15 @@ python -m src.analyze
 
 ## 10. Limits of this report
 
-This report is honest about what is done and what is not done. I ran real tests for four local Ollama models (`llama3:latest`, `mistral:7b`, `mixtral:8x7b`, `qwen2.5:7b`), one Groq API model (`openai/gpt-oss-20b`), one Cloudflare Workers AI model (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`, an fp8-fast Llama 3.3 70B variant), and one local HF exact-logit mirror run (`unsloth/llama-3-8b-Instruct-bnb-4bit`, 4-bit quantized, RTX 4060, `zero_shot`/`few_shot`). The code/data checks pass. But I did not run all models from the original proposal exactly as planned (OpenAI GPT models still missing due to quota/deprecation; official gated `meta-llama/Meta-Llama-3-8B-Instruct` weights still pending approval, so the HF exact-logit check uses an ungated 4-bit mirror instead). OpenRouter free-model runs were limited by authentication/quota. I also did not collect independent human agreement scores. The dataset is still small, and some labels are theory-dependent. These parts should be improved before a final submission.
+I want to be clear about what this report does and does not cover. I ran real tests for four local Ollama models (`llama3:latest`, `mistral:7b`, `mixtral:8x7b`, `qwen2.5:7b`), one Groq API model (`openai/gpt-oss-20b`), one Cloudflare Workers AI model (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`, an fp8-fast Llama 3.3 70B variant), and one local HF exact-logit mirror run (`unsloth/llama-3-8b-Instruct-bnb-4bit`, 4-bit quantized, RTX 4060, `zero_shot`/`few_shot`). The code and data checks pass.
+
+What is still missing: OpenAI GPT proposal models (quota/deprecation), the official gated `meta-llama/Meta-Llama-3-8B-Instruct` weights (approval pending; the HF exact-logit check currently uses an ungated 4-bit mirror instead), and independent human agreement scores. OpenRouter free-model runs were also limited by authentication/quota. The dataset is still small, and some labels are theory-dependent. These gaps should be closed before a final submission.
 
 ## 11. Final thoughts
 
-The main value of this project is that it gives a clear and simple way to test language models on meaning, not just fluency. The benchmark is small, but it is balanced and easy to inspect. The code now has better tests, better caching, run manifests, and clearer metric reporting. The real runs show something useful: `qwen2.5:7b` performed best overall, Mixtral was strong in few-shot, and Llama3/Mistral made many over-entailment mistakes, especially on plausible non-entailment. With more models and human label checks, this setup can give an even stronger and more trustworthy comparison.
+The main value of this project is simple: it gives a clear, inspectable way to test whether language models handle meaning, not just fluent text. The benchmark is small, but it is balanced and easy to audit. The code now has better tests, caching, run manifests, and clearer metric reporting.
+
+The runs we do have already show useful patterns. Qwen2.5:7b performed best overall among the smaller local models, Mixtral was strong in few-shot, and Llama3/Mistral over-accepted plausible statements far too often. With more model coverage and human label checks, this setup can support a stronger and more trustworthy comparison.
 
 ## 12. Submission checklist
 
@@ -296,6 +298,7 @@ The main value of this project is that it gives a clear and simple way to test l
 ## Appendix A: Human annotation package
 
 Prepared files for independent agreement study:
+
 - `annotation/annotation_template.csv` (blind, 180 items)
 - `annotation/ANNOTATION_PROTOCOL.md`
 - `annotation/disagreement_resolution_template.csv`
