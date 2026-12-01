@@ -1,0 +1,3 @@
+model,strategy,pairs,consistency_rate,joint_accuracy,acc_original,acc_perturbed
+unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,30,0.8333,0.7333,0.8333,0.8
+unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,30,0.9667,0.5667,0.5667,0.6

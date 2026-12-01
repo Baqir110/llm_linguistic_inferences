@@ -2,6 +2,9 @@ model,strategy,factivity_overgeneralization,false_positive_other,format_error,le
 @cf/meta/llama-3.3-70b-instruct-fp8-fast,cot,1,0,0,0,0,0,0,0,1,4
 @cf/meta/llama-3.3-70b-instruct-fp8-fast,few_shot,1,0,0,0,0,0,1,0,4,0
 @cf/meta/llama-3.3-70b-instruct-fp8-fast,zero_shot,1,0,0,0,1,0,0,0,3,5
+deepseek-v4-flash-0731,cot,0,0,10,0,0,0,0,0,0,1
+deepseek-v4-flash-0731,few_shot,4,1,19,0,2,0,0,1,12,12
+deepseek-v4-flash-0731,zero_shot,7,0,15,0,5,0,0,1,7,18
 llama3:latest,cot,9,0,8,5,6,3,5,0,8,29
 llama3:latest,few_shot,5,0,0,2,9,2,2,0,5,16
 llama3:latest,zero_shot,10,0,0,1,8,0,1,0,10,28
@@ -17,3 +20,5 @@ openai/gpt-oss-20b,zero_shot,0,0,96,1,2,1,0,0,0,1
 qwen2.5:7b,cot,3,0,0,1,2,0,2,0,6,4
 qwen2.5:7b,few_shot,3,0,0,0,2,0,3,0,5,4
 qwen2.5:7b,zero_shot,3,0,0,1,4,0,3,0,7,6
+unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,7,0,0,1,6,0,1,0,5,13
+unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,9,0,0,2,9,0,3,0,10,30

@@ -1,0 +1,61 @@
+base_id,premise,hypothesis,gold_label,model,strategy,predicted_label,prob_yes,prob_no,logprob_margin,raw_output
+INF-001,The shopper purchased a sedan.,The shopper purchased an automobile.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,Yes,0.9998601787612588,0.00013982123874120236,8.875005986362753,Yes
+INF-002,A finch perched on the railing.,A bird perched on the railing.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,Yes,0.9994472246286321,0.0005527753713678668,7.5000059108136385,Yes
+INF-003,The cook chopped a carrot.,The cook chopped a vegetable.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,Yes,0.9999151895021071,8.481049789289839e-05,9.37500641282717,Yes
+INF-005,The locomotive arrived at midnight.,The locomotive arrived.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,Yes,0.9995694456073368,0.0004305543926631338,7.7500062473203055,Yes
+INF-006,Elena murmured the secret.,Elena spoke the secret.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,No,0.02595833090638223,0.9740416690936178,-3.624961489192322,No
+INF-028,The shopper did not purchase an automobile.,The shopper did not purchase a sedan.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,Yes,0.9890132095738732,0.010986790426126786,4.500014007205152,Yes
+INF-029,The shopper did not purchase a sedan.,The shopper did not purchase an automobile.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,Yes,0.9975273976211193,0.0024726023788806824,6.000008423986582,Yes
+INF-034,The shopper purchased an automobile.,The shopper purchased a sedan.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,No,0.0015012399602607552,0.9984987600397393,-6.499961504228917,No
+INF-041,It is a counterfeit diamond.,It is a diamond.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,No,0.14805048430665552,0.8519495156933445,-1.749973945413315,No
+INF-042,That is a toy pistol.,That is a pistol.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,No,0.40734132168263637,0.5926586783173636,-0.3749671864569861,No
+INF-061,Daniel quit smoking last year.,Daniel used to smoke.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,Yes,0.9998911035527357,0.00010889644726428526,9.12500425001638,Yes
+INF-062,Daniel did not quit smoking last year.,Daniel used to smoke.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,Yes,0.9947799220351033,0.005220077964896746,5.250009191222528,Yes
+INF-064,Hannah regretted selling her apartment.,Hannah sold her apartment.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,Yes,0.9997694942584663,0.00023050574153384032,8.375004254485209,Yes
+INF-065,Hannah did not regret selling her apartment.,Hannah sold her apartment.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,Yes,0.9964064206625415,0.0035935793374585654,5.6250064914989855,Yes
+INF-069,Lucas returned to Vienna.,Lucas had been in Vienna before.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,No,0.1329672463952705,0.8670327536047295,-1.8749739239696246,No
+INF-071,It was Thomas who shattered the vase.,Someone shattered the vase.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,Yes,0.9924228407067806,0.007577159293219512,4.875010901192913,Yes
+INF-091,Daniel claims that the earth is flat.,The earth is flat.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,Yes,0.9997694946726813,0.00023050532731872154,8.375006051885087,Yes
+INF-095,He feigned being asleep.,He was asleep.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,No,0.0007096947506751612,0.9992903052493248,-7.249965662298048,No
+INF-097,"If Daniel used to smoke, he quit last year.",Daniel used to smoke.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,Yes,0.9998601784926404,0.00013982150735963628,8.875004064939784,Yes
+INF-099,"Daniel never smoked in his life, so he did not quit smoking.",Daniel used to smoke.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,No,0.00218276200253333,0.9978172379974668,-6.124979082776066,No
+INF-121,The sprinter collapsed right after crossing the finish line.,The sprinter was suffering a myocardial infarction.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,No,0.0330870462443154,0.9669129537556845,-3.3749666209535687,No
+INF-123,Storm clouds gathered swiftly over the town.,It began raining heavily.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,Yes,0.995929894896007,0.004070105103992937,5.50000804525879,Yes
+INF-124,She placed the kettle on the stove and lit the burner.,She brewed a cup of tea.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,Yes,0.9740428843574183,0.025957115642581793,3.6250095538835003,Yes
+INF-125,The tumbler slipped from her hand onto the stone floor.,The tumbler shattered into pieces.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,Yes,0.8670376798955564,0.1329623201044435,1.875016655326107,Yes
+INF-126,Smoke billowed out of the kitchen window.,There was a fire in the kitchen.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,Yes,0.9953904625584648,0.004609537441535258,5.375007570949449,Yes
+INF-128,Sirens wailed as the ambulance raced down the avenue.,Someone had been hurt in a crash.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,Yes,0.7549181330689733,0.24508186693102668,1.1250170048808255,Yes
+INF-131,He pressed the brake pedal abruptly.,The vehicle came to a full stop.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,Yes,0.9890131601560543,0.010986839843945604,4.500009459318059,Yes
+INF-145,The cat knocked the porcelain cup off the desk.,The cup broke.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,Yes,0.9859365176299192,0.014063482370080854,4.250010433834744,Yes
+INF-151,The sprinter crossed the finish line before collapsing.,The sprinter finished the race.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,Yes,0.9999339480307593,6.605196924071946e-05,9.625002658895676,Yes
+INF-156,Every pupil in the room failed the test.,No pupil in the room passed the test.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,Yes,0.9998601786860285,0.00013982131397143575,8.875005448241835,Yes
+INF-001,The shopper purchased a sedan.,The shopper purchased an automobile.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,Yes,0.9995694432434824,0.0004305567565176728,7.750000754712875,Yes
+INF-002,A finch perched on the railing.,A bird perched on the railing.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,Yes,0.9999921107444105,7.889255589517797e-06,11.750000886874465,Yes
+INF-003,The cook chopped a carrot.,The cook chopped a vegetable.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,Yes,0.9999339479136546,6.605208634540088e-05,9.625000885862798,Yes
+INF-005,The locomotive arrived at midnight.,The locomotive arrived.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,Yes,0.9998415639290531,0.00015843607094699738,8.750000935260104,Yes
+INF-006,Elena murmured the secret.,Elena spoke the secret.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,Yes,0.9964064056757982,0.0035935943242018397,5.625002306044625,Yes
+INF-028,The shopper did not purchase an automobile.,The shopper did not purchase a sedan.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,Yes,0.9940889402018358,0.005911059798164215,5.125001541505953,Yes
+INF-029,The shopper did not purchase a sedan.,The shopper did not purchase an automobile.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,Yes,0.9978172871574198,0.002182712842580187,6.125001654199743,Yes
+INF-034,The shopper purchased an automobile.,The shopper purchased a sedan.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,No,4.785132317806712e-06,0.9999952148676822,-12.249992095673734,No
+INF-041,It is a counterfeit diamond.,It is a diamond.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,Yes,0.9947798849725936,0.005220115027406332,5.25000205399916,Yes
+INF-042,That is a toy pistol.,That is a pistol.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,No,0.43782737851895515,0.5621726214810447,-0.24998423866817443,No
+INF-061,Daniel quit smoking last year.,Daniel used to smoke.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,Yes,0.9997040431280683,0.0002959568719317389,8.125000816513422,Yes
+INF-062,Daniel did not quit smoking last year.,Daniel used to smoke.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,Yes,0.9968273224876681,0.003172677512331854,5.750001685363078,Yes
+INF-064,Hannah regretted selling her apartment.,Hannah sold her apartment.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,Yes,0.9968273212219392,0.0031726787780608674,5.750001285146767,Yes
+INF-065,Hannah did not regret selling her apartment.,Hannah sold her apartment.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,Yes,0.9994472219524709,0.0005527780475289577,7.500001066830195,Yes
+INF-069,Lucas returned to Vienna.,Lucas had been in Vienna before.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,No,0.3486470829073767,0.6513529170926233,-0.6249914238571442,No
+INF-071,It was Thomas who shattered the vase.,Someone shattered the vase.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,Yes,0.9993736670439117,0.0006263329560882015,7.375001920341874,Yes
+INF-091,Daniel claims that the earth is flat.,The earth is flat.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,Yes,0.9940889438859123,0.005911056114087823,5.1250021684635465,Yes
+INF-095,He feigned being asleep.,He was asleep.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,No,4.0063978732978586e-05,0.999959936021267,-10.12499284853168,No
+INF-097,"If Daniel used to smoke, he quit last year.",Daniel used to smoke.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,Yes,0.9964064018897947,0.0035935981102052294,5.625001248703288,Yes
+INF-099,"Daniel never smoked in his life, so he did not quit smoking.",Daniel used to smoke.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,Yes,0.6791807114785042,0.32081928852149577,0.7500092352119083,Yes
+INF-121,The sprinter collapsed right after crossing the finish line.,The sprinter was suffering a myocardial infarction.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,No,1.8925246068018e-05,0.9999810747539319,-10.87499483102706,No
+INF-123,Storm clouds gathered swiftly over the town.,It began raining heavily.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,No,0.0011695194735301217,0.9988304805264698,-6.749992117024839,No
+INF-124,She placed the kettle on the stove and lit the burner.,She brewed a cup of tea.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,No,0.06754701742122662,0.9324529825787733,-2.624994819634132,No
+INF-125,The tumbler slipped from her hand onto the stone floor.,The tumbler shattered into pieces.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,No,3.535649018202213e-05,0.999964643509818,-10.249993227564348,No
+INF-126,Smoke billowed out of the kitchen window.,There was a fire in the kitchen.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,No,0.020332456370288545,0.9796675436297114,-3.874994827670101,No
+INF-128,Sirens wailed as the ambulance raced down the avenue.,Someone had been hurt in a crash.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,No,0.11920382992927045,0.8807961700707295,-1.9999913527654112,No
+INF-131,He pressed the brake pedal abruptly.,The vehicle came to a full stop.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,No,0.0008040919272221729,0.9991959080727778,-7.124992542597773,No
+INF-145,The cat knocked the porcelain cup off the desk.,The cup broke.,No,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,No,0.4378251503473488,0.5621748496526512,-0.2499932913295071,No
+INF-151,The sprinter crossed the finish line before collapsing.,The sprinter finished the race.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,Yes,0.9997040429901579,0.00029595700984213016,8.1250003503942,Yes
+INF-156,Every pupil in the room failed the test.,No pupil in the room passed the test.,Yes,unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,Yes,0.9999756997644905,2.4300235509431612e-05,10.625000215387814,Yes

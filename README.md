@@ -86,7 +86,13 @@ python -m src.evaluate --backend ollama --model llama3:8b
 ### 2. Hugging Face (exact direct log-probabilities)
 
 ```bash
-python -m src.evaluate --backend hf --model meta-llama/Meta-Llama-3-8B-Instruct
+# Default: ungated mirror (no HF_TOKEN required), configured in src/config.py
+python -m src.evaluate --backend hf
+
+# Optional: explicitly choose a model / switch back after Meta approval
+# export MODEL_ID="meta-llama/Meta-Llama-3-8B-Instruct"
+# export HF_TOKEN="hf_..."
+# python -m src.evaluate --backend hf
 ```
 
 ### 3. OpenAI API
@@ -140,7 +146,7 @@ The test suite covers prompt behavior, CoT parsing, logprob parsing, metrics, be
 
 ## Limitations
 
-- Real runs included so far: `llama3:latest`, `mistral:7b`, `mixtral:8x7b`, and `qwen2.5:7b` (extra) via Ollama (full 180 items × 3 strategies + 30 perturbations). `llama3.3:70b` was attempted but failed with Ollama 500 (likely resource limit). OpenAI GPT models blocked by API quota; optional HF exact-logit check not run.
+- Real runs included so far: `llama3:latest`, `mistral:7b`, `mixtral:8x7b`, and `qwen2.5:7b` (extra) via Ollama; `openai/gpt-oss-20b` via Groq; `@cf/meta/llama-3.3-70b-instruct-fp8-fast` via Cloudflare (labeled fp8-fast variant); and `unsloth/llama-3-8b-Instruct-bnb-4bit` via local Hugging Face 4-bit exact-logit on RTX 4060 (`zero_shot`/`few_shot`, exact `prob_yes/prob_no/logprob_margin`, ungated mirror while gated `meta-llama/Meta-Llama-3-8B-Instruct` access is pending). `llama3.3:70b` was attempted but failed with Ollama 500 (likely resource limit). OpenAI GPT proposal models remain blocked by API quota/deprecation.
 - No independent human inter-annotator agreement study is included; contested items are documented as a sensitivity protocol.
-- Backend log-probability comparability differs (exact logits vs. top-logprob approximations).
+- Backend/model log-probability comparability differs (exact HF logits vs. Ollama/OpenAI top-logprob approximations; mirror/quantization/runtime differ from official Meta weights).
 - The dataset is small and should not be used as a general certification of model capability.

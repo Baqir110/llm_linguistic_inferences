@@ -2,6 +2,9 @@ model,strategy,false_positive_rate,false_negative_rate,invalid_rate,acc_excl_con
 @cf/meta/llama-3.3-70b-instruct-fp8-fast,cot,0.0667,0.0,0.0,0.9659
 @cf/meta/llama-3.3-70b-instruct-fp8-fast,few_shot,0.0556,0.0111,0.0,0.9659
 @cf/meta/llama-3.3-70b-instruct-fp8-fast,zero_shot,0.1,0.0111,0.0,0.9432
+deepseek-v4-flash-0731,cot,0.0111,0.0,0.0556,0.9432
+deepseek-v4-flash-0731,few_shot,0.3556,0.0,0.1056,0.7216
+deepseek-v4-flash-0731,zero_shot,0.4222,0.0,0.0833,0.7045
 llama3:latest,cot,0.5333,0.1889,0.0444,0.5966
 llama3:latest,few_shot,0.3889,0.0667,0.0,0.767
 llama3:latest,zero_shot,0.6222,0.0222,0.0,0.6705
@@ -17,3 +20,5 @@ openai/gpt-oss-20b,zero_shot,0.0111,0.0444,0.5333,0.4432
 qwen2.5:7b,cot,0.1444,0.0556,0.0,0.8977
 qwen2.5:7b,few_shot,0.1333,0.0556,0.0,0.9034
 qwen2.5:7b,zero_shot,0.1889,0.0778,0.0,0.8636
+unsloth/llama-3-8b-Instruct-bnb-4bit,few_shot,0.3444,0.0222,0.0,0.8125
+unsloth/llama-3-8b-Instruct-bnb-4bit,zero_shot,0.6222,0.0778,0.0,0.642
