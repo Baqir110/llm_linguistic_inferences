@@ -90,7 +90,7 @@ I tried a free OpenRouter model as well, but the key in `apikeys.env` did not au
 | Llama 3 8B (Ollama/local) | Completed (variant) | `llama3:latest` via Ollama, 180×3 + 30 perturbations | Not pinned to `llama3:8b` tag in saved run; manifest records exact tag. |
 | Mistral 7B | Completed | `mistral:7b` via Ollama, 180×3 + 30 perturbations | — |
 | Mixtral 8x7B | Completed | `mixtral:8x7b` via Ollama, 180×3 + 30 perturbations | — |
-| Llama 3.3 70B / 70B-class | Completed with labeled substitute | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` via Cloudflare Workers AI | fp8-fast quantized variant; not local/HF exact same weights/runtime. Local `llama3.3:70b` attempt failed with Ollama 500 (resource limit). |
+| Llama 3.3 70B / 70B-class | Completed with labeled substitute (cloud) | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` via Cloudflare Workers AI, 180×3 + 30 perturbations | **Cloud run used** because exact local 70B was infeasible on this machine. fp8-fast quantized variant; not the same weights/runtime as local Ollama/HF exact 70B. Direct local `llama3.3:70b` via Ollama failed with HTTP 500 (likely RAM/VRAM/resource limit on 32GB RAM/8GB VRAM). Any future exact 70B run should be on a larger GPU/cloud instance and labeled with exact model/tag. |
 | GPT-4o | Blocked | — | OpenAI API quota/billing constraint. |
 | GPT-3.5-turbo / current replacement | Blocked | — | Original model deprecated; replacement not run due to quota/cost. |
 | Meta-Llama-3-8B-Instruct (HF exact-logit) | Completed with labeled substitute | `unsloth/llama-3-8b-Instruct-bnb-4bit` via HF transformers + bitsandbytes 4-bit, RTX 4060, `zero_shot`/`few_shot` | Ungated 4-bit mirror; exact next-token `prob_yes/prob_no/logprob_margin` for direct prompts. Official gated `meta-llama/Meta-Llama-3-8B-Instruct` pending Meta approval. |
@@ -279,7 +279,9 @@ I used paired exact McNemar tests because each model answers the same 180 items.
 
 ### Error analysis (exploratory, heuristic)
 
-The error labels in `results/error_attribution.csv` are **rule-based heuristics**, not human-validated causal diagnoses. I treat them as exploratory. I did a small manual spot-check of sampled errors (e.g., unsloth zero-shot: manner-verb entailment misses, negation-scope failures on negated hypernyms, upward-monotonicity/reverse-hypernym over-acceptance) and the heuristic labels looked plausible in those cases, but this is **not** a full human audit.
+The error labels in `results/error_attribution.csv` are **rule-based heuristics**, not human-validated causal diagnoses. I treat them as exploratory.
+
+**Manual spot-audit (agent-assisted, 40-item stratified sample):** I sampled 40 errors across models/categories/strategies from `results/all_predictions.csv` and manually reviewed whether the heuristic `error_type` was plausible. **38/40** were clear matches; **2/40** were borderline but related (a conditional-filter presupposition case labeled `negation_scope_failure`, and a suppositional non-entailment case labeled `factivity_overgeneralization`). This supports using the heuristic labels as rough diagnostic signals, but it is **not** an independent human audit.
 
 - **World-knowledge over-entailment** was the most common error for weaker models, especially Llama3 and Mistral. That matches the high false positive rates.
 - **Negation/presupposition/factivity errors** appeared across models, showing that logical scope and trigger handling are still difficult.
