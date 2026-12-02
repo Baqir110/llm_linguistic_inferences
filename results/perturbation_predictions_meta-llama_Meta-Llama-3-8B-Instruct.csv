@@ -1,0 +1,61 @@
+base_id,premise,hypothesis,gold_label,model,strategy,predicted_label,prob_yes,prob_no,logprob_margin,raw_output
+INF-001,The shopper purchased a sedan.,The shopper purchased an automobile.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,Yes,0.9998766059398358,0.00012339406016402646,9.000004180791066,Yes
+INF-002,A finch perched on the railing.,A bird perched on the railing.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,Yes,0.9993736697854929,0.0006263302145071167,7.375006300289116,Yes
+INF-003,The cook chopped a carrot.,The cook chopped a vegetable.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,Yes,0.9999251541904138,7.484580958622375e-05,9.500005584207122,Yes
+INF-005,The locomotive arrived at midnight.,The locomotive arrived.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,Yes,0.99951214666775,0.00048785333224987687,7.62500777358181,Yes
+INF-006,Elena murmured the secret.,Elena spoke the secret.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,No,0.04208908196709347,0.9579109180329065,-3.1249664148511798,No
+INF-028,The shopper did not purchase an automobile.,The shopper did not purchase a sedan.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,Yes,0.9902916765808945,0.009708323419105507,4.625015920535626,Yes
+INF-029,The shopper did not purchase a sedan.,The shopper did not purchase an automobile.,No,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,Yes,0.9968273468896609,0.0031726531103390457,5.750009401165462,Yes
+INF-034,The shopper purchased an automobile.,The shopper purchased a sedan.,No,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,No,0.0015012399540135074,0.9984987600459865,-6.499961508396566,No
+INF-041,It is a counterfeit diamond.,It is a diamond.,No,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,No,0.14805008992730914,0.8519499100726908,-1.7499770721474004,No
+INF-042,That is a toy pistol.,That is a pistol.,No,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,No,0.40734132195321354,0.5926586780467864,-0.37496718533618634,No
+INF-061,Daniel quit smoking last year.,Daniel used to smoke.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,Yes,0.9998911035909588,0.00010889640904117137,9.125004601058901,Yes
+INF-062,Daniel did not quit smoking last year.,Daniel used to smoke.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,Yes,0.9947799220351072,0.0052200779648926545,5.250009191223316,Yes
+INF-064,Hannah regretted selling her apartment.,Hannah sold her apartment.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,Yes,0.9998415642356372,0.00015843576436278957,8.750002870634317,Yes
+INF-065,Hannah did not regret selling her apartment.,Hannah sold her apartment.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,Yes,0.9968273368452365,0.003172663154763565,5.750006225155615,Yes
+INF-069,Lucas returned to Vienna.,Lucas had been in Vienna before.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,No,0.13296724957504502,0.867032750424955,-1.874973896388235,No
+INF-071,It was Thomas who shattered the vase.,Someone shattered the vase.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,Yes,0.9924228403511705,0.007577159648829511,4.875010853902753,Yes
+INF-091,Daniel claims that the earth is flat.,The earth is flat.,No,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,Yes,0.999820472959282,0.00017952704071792064,8.625005173556001,Yes
+INF-095,He feigned being asleep.,He was asleep.,No,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,No,0.0009110786246036662,0.9990889213753964,-6.999969864697651,No
+INF-097,"If Daniel used to smoke, he quit last year.",Daniel used to smoke.,No,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,Yes,0.9998415646732428,0.00015843532675710874,8.750005633114306,Yes
+INF-099,"Daniel never smoked in his life, so he did not quit smoking.",Daniel used to smoke.,No,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,No,0.0019267751513466246,0.9980732248486534,-6.249978945853423,No
+INF-121,The sprinter collapsed right after crossing the finish line.,The sprinter was suffering a myocardial infarction.,No,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,No,0.029313067855116268,0.9706869321448838,-3.499970579852195,No
+INF-123,Storm clouds gathered swiftly over the town.,It began raining heavily.,No,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,Yes,0.996406423189866,0.0035935768101338908,5.625007197324632,Yes
+INF-124,She placed the kettle on the stove and lit the burner.,She brewed a cup of tea.,No,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,Yes,0.9706880826946759,0.029311917305324165,3.500011016321456,Yes
+INF-125,The tumbler slipped from her hand onto the stone floor.,The tumbler shattered into pieces.,No,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,Yes,0.8670376903541139,0.13296230964588612,1.8750167460465668,Yes
+INF-126,Smoke billowed out of the kitchen window.,There was a fire in the kitchen.,No,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,Yes,0.9947799112682858,0.005220088731714215,5.250007117823435,Yes
+INF-128,Sirens wailed as the ambulance raced down the avenue.,Someone had been hurt in a crash.,No,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,Yes,0.7773027996328359,0.22269720036716412,1.2500169751052397,Yes
+INF-131,He pressed the brake pedal abruptly.,The vehicle came to a full stop.,No,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,Yes,0.9890131603642052,0.010986839635794832,4.500009478473985,Yes
+INF-145,The cat knocked the porcelain cup off the desk.,The cup broke.,No,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,Yes,0.989013150915446,0.010986849084553989,4.500008608913616,Yes
+INF-151,The sprinter crossed the finish line before collapsing.,The sprinter finished the race.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,Yes,0.9999339480386176,6.605196138255001e-05,9.625002777873037,Yes
+INF-156,Every pupil in the room failed the test.,No pupil in the room passed the test.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,Yes,0.9998601785995535,0.0001398214004465825,8.87500482968655,Yes
+INF-001,The shopper purchased a sedan.,The shopper purchased an automobile.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,Yes,0.9995694432315487,0.0004305567684513027,7.750000726984196,Yes
+INF-002,A finch perched on the railing.,A bird perched on the railing.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,Yes,0.9999910603105455,8.939689454409219e-06,11.625000766296033,Yes
+INF-003,The cook chopped a carrot.,The cook chopped a vegetable.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,Yes,0.9999151890132265,8.481098677346441e-05,9.375000647967456,Yes
+INF-005,The locomotive arrived at midnight.,The locomotive arrived.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,Yes,0.9998415639788549,0.00015843602114502312,8.750001249644786,Yes
+INF-006,Elena murmured the secret.,Elena spoke the secret.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,Yes,0.9953904399909114,0.004609560009088606,5.375002652450335,Yes
+INF-028,The shopper did not purchase an automobile.,The shopper did not purchase a sedan.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,Yes,0.9933071595855795,0.006692840414420559,5.000001580893938,Yes
+INF-029,The shopper did not purchase a sedan.,The shopper did not purchase an automobile.,No,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,Yes,0.9982992797786459,0.0017007202213541327,6.375001289930453,Yes
+INF-034,The shopper purchased an automobile.,The shopper purchased a sedan.,No,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,No,4.222868902020988e-06,0.999995777131098,-12.374991603419268,No
+INF-041,It is a counterfeit diamond.,It is a diamond.,No,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,Yes,0.9947798855278189,0.005220114472181016,5.250002160919964,Yes
+INF-042,That is a toy pistol.,That is a pistol.,No,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,No,0.4378273934417371,0.562172606558263,-0.24998417803962414,No
+INF-061,Daniel quit smoking last year.,Daniel used to smoke.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,Yes,0.999664649992666,0.0003353500073340847,8.000000367298865,Yes
+INF-062,Daniel did not quit smoking last year.,Daniel used to smoke.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,Yes,0.9968273213656247,0.003172678634375229,5.75000133057934,Yes
+INF-064,Hannah regretted selling her apartment.,Hannah sold her apartment.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,Yes,0.9964064025705741,0.0035935974294258595,5.625001438828807,Yes
+INF-065,Hannah did not regret selling her apartment.,Hannah sold her apartment.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,Yes,0.9995694431840818,0.00043055681591819294,7.750000616691345,Yes
+INF-069,Lucas returned to Vienna.,Lucas had been in Vienna before.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,No,0.37754243694098827,0.6224575630590118,-0.499992476113687,No
+INF-071,It was Thomas who shattered the vase.,Someone shattered the vase.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,Yes,0.9992903309660425,0.0007096690339575358,7.250001924997656,Yes
+INF-091,Daniel claims that the earth is flat.,The earth is flat.,No,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,Yes,0.9947798839195389,0.005220116080461128,5.25000185121041,Yes
+INF-095,He feigned being asleep.,He was asleep.,No,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,No,2.7535914246089844e-05,0.9999724640857539,-10.499991896453746,No
+INF-097,"If Daniel used to smoke, he quit last year.",Daniel used to smoke.,No,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,Yes,0.9953904361689625,0.0046095638310375674,5.375001819475722,Yes
+INF-099,"Daniel never smoked in his life, so he did not quit smoking.",Daniel used to smoke.,No,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,No,0.43782652498174385,0.5621734750182562,-0.2499877064354703,No
+INF-121,The sprinter collapsed right after crossing the finish line.,The sprinter was suffering a myocardial infarction.,No,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,No,1.6701501590699346e-05,0.9999832984984094,-10.99999522533193,No
+INF-123,Storm clouds gathered swiftly over the town.,It began raining heavily.,No,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,No,0.0011695196749968,0.9988304803250032,-6.749991944558659,No
+INF-124,She placed the kettle on the stove and lit the burner.,She brewed a cup of tea.,No,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,No,0.05340360105537856,0.9465963989446214,-2.8749946340788135,No
+INF-125,The tumbler slipped from her hand onto the stone floor.,The tumbler shattered into pieces.,No,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,No,2.753588640254794e-05,0.9999724641135974,-10.499992907653972,No
+INF-126,Smoke billowed out of the kitchen window.,There was a fire in the kitchen.,No,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,No,0.0159064776628765,0.9840935223371235,-4.124994509119307,No
+INF-128,Sirens wailed as the ambulance raced down the avenue.,Someone had been hurt in a crash.,No,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,No,0.09535021621987097,0.904649783780129,-2.2499912898676375,No
+INF-131,He pressed the brake pedal abruptly.,The vehicle came to a full stop.,No,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,No,0.0004878607778677303,0.9995121392221322,-7.6249925042484135,No
+INF-145,The cat knocked the porcelain cup off the desk.,The cup broke.,No,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,No,0.3775422296621333,0.6224577703378666,-0.4999933581359047,No
+INF-151,The sprinter crossed the finish line before collapsing.,The sprinter finished the race.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,Yes,0.9997694935195113,0.00023050648048875363,8.375001047952926,Yes
+INF-156,Every pupil in the room failed the test.,No pupil in the room passed the test.,Yes,meta-llama/Meta-Llama-3-8B-Instruct,few_shot,Yes,0.9999724643272823,2.7535672717679952e-05,10.500000668129816,Yes

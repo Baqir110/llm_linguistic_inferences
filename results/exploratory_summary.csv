@@ -8,6 +8,8 @@ deepseek-v4-flash-0731,zero_shot,0.4222,0.0,0.0833,0.7045
 llama3:latest,cot,0.5333,0.1889,0.0444,0.5966
 llama3:latest,few_shot,0.3889,0.0667,0.0,0.767
 llama3:latest,zero_shot,0.6222,0.0222,0.0,0.6705
+meta-llama/Meta-Llama-3-8B-Instruct,few_shot,0.3222,0.0333,0.0,0.8182
+meta-llama/Meta-Llama-3-8B-Instruct,zero_shot,0.6111,0.0667,0.0,0.6534
 mistral:7b,cot,0.4222,0.0444,0.0056,0.7557
 mistral:7b,few_shot,0.5111,0.0111,0.0,0.7386
 mistral:7b,zero_shot,0.5778,0.0444,0.0,0.6875
