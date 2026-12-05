@@ -1,0 +1,142 @@
+base_id,premise,hypothesis,gold_label,model,strategy,predicted_label,prob_yes,prob_no,logprob_margin,raw_output
+INF-001,The shopper purchased a sedan.,The shopper purchased an automobile.,Yes,deepseek-v4-flash-0731,zero_shot,Yes,,,,Yes
+INF-002,A finch perched on the railing.,A bird perched on the railing.,Yes,deepseek-v4-flash-0731,zero_shot,Yes,,,,Yes
+INF-003,The cook chopped a carrot.,The cook chopped a vegetable.,Yes,deepseek-v4-flash-0731,zero_shot,Yes,,,,Yes
+INF-005,The locomotive arrived at midnight.,The locomotive arrived.,Yes,deepseek-v4-flash-0731,zero_shot,Yes,0.0008042077737525166,0.9991957922262475,-7.124848365783691,Yes
+INF-006,Elena murmured the secret.,Elena spoke the secret.,Yes,deepseek-v4-flash-0731,zero_shot,Yes,0.004609939758370651,0.9953900602416293,-5.374919891357422,Yes
+INF-028,The shopper did not purchase an automobile.,The shopper did not purchase a sedan.,Yes,deepseek-v4-flash-0731,zero_shot,Yes,,,,"We need answer single word. Need decide entailment. Premise: shopper did not purchase an automobile. Hypothesis: did not purchase a sedan. Sedan is a type of automobile. If did not purchase an automobile, then did not purchase a sedan (because sedan is automobile). Entailment yes. Need answer"
+INF-029,The shopper did not purchase a sedan.,The shopper did not purchase an automobile.,No,deepseek-v4-flash-0731,zero_shot,Invalid,0.00033556856181079874,0.9996644314381892,-7.9993486404418945,"We need to determine if ""The shopper did not purchase a sedan"" entails ""The shopper did not purchase an automobile."" A sedan is a type of automobile. If someone did not purchase a sedan, it does not mean they did not purchase any automobile; they could have purchased a truck, SUV, etc."
+INF-034,The shopper purchased an automobile.,The shopper purchased a sedan.,No,deepseek-v4-flash-0731,zero_shot,Yes,0.00011024360084636007,0.9998897563991537,-9.1127078378536,We need answer single word Yes/No. Need decide if follows. Premise: shopper purchased an automobile. Hypothesis: shopper purchased a sedan. Automobile is hypernym of sedan; sedan is a type of automobile. Purchasing an automobile does not entail sedan; could be truck/SUV/hatchback
+INF-041,It is a counterfeit diamond.,It is a diamond.,No,deepseek-v4-flash-0731,zero_shot,No,1.0262860014965116e-05,0.9999897371399852,-11.486968740258385,No
+INF-042,That is a toy pistol.,That is a pistol.,No,deepseek-v4-flash-0731,zero_shot,Yes,2.0313102085360717e-05,0.9999796868979146,-10.804224143879757,"We need answer single word Yes/No. Need decide if ""That is a toy pistol"" entails ""That is a pistol""? In normal sense, toy pistol is not a real pistol; it's a replica/toy. ""toy pistol"" is a kind of toy, not a kind of pistol? Let's"
+INF-061,Daniel quit smoking last year.,Daniel used to smoke.,Yes,deepseek-v4-flash-0731,zero_shot,Yes,9.098205815487223e-05,0.9999090179418451,-9.304757247822629,Yes
+INF-062,Daniel did not quit smoking last year.,Daniel used to smoke.,Yes,deepseek-v4-flash-0731,zero_shot,Yes,0.0017008827174822983,0.9982991172825176,-6.374905586242676,"We need answer single word Yes/No. Need decide if hypothesis follows from premise. Premise: ""Daniel did not quit smoking last year."" Normal sense: ""quit smoking"" presupposes that he smoked before. ""Did not quit smoking last year"" means he did not stop smoking last year. Does it entail he"
+INF-064,Hannah regretted selling her apartment.,Hannah sold her apartment.,Yes,deepseek-v4-flash-0731,zero_shot,Yes,0.00024213164479667886,0.9997578683552034,-8.325786831988218,Yes
+INF-065,Hannah did not regret selling her apartment.,Hannah sold her apartment.,Yes,deepseek-v4-flash-0731,zero_shot,Yes,8.467951714862131e-06,0.9999915320482853,-11.67921343879142,"We need answer single word Yes/No. Need decide entailment. Premise: ""Hannah did not regret selling her apartment."" Does this presuppose/factive that she sold her apartment? ""Regret"" is factive: regret selling implies sold. Negated ""did not regret selling"" still presupposes selling"
+INF-069,Lucas returned to Vienna.,Lucas had been in Vienna before.,Yes,deepseek-v4-flash-0731,zero_shot,Yes,0.0013254540796174762,0.9986745459203825,-6.624673843383789,Yes
+INF-071,It was Thomas who shattered the vase.,Someone shattered the vase.,Yes,deepseek-v4-flash-0731,zero_shot,Yes,0.0009119300888947365,0.9990880699111053,-6.999034881591797,Yes
+INF-091,Daniel claims that the earth is flat.,The earth is flat.,No,deepseek-v4-flash-0731,zero_shot,No,1.0120472134336797e-05,0.9999898795278657,-11.50094012107926,No
+INF-095,He feigned being asleep.,He was asleep.,No,deepseek-v4-flash-0731,zero_shot,No,0.00011914779094079397,0.9998808522090592,-9.03502673985459,No
+INF-097,"If Daniel used to smoke, he quit last year.",Daniel used to smoke.,No,deepseek-v4-flash-0731,zero_shot,Invalid,1.5836160943911558e-05,0.999984163839056,-11.053198729318764,"We need to determine if the hypothesis follows from the premise. The premise is a conditional: ""If Daniel used to smoke, he quit last year."" This states a conditional relationship, but does not assert that Daniel used to smoke. The hypothesis asserts ""Daniel used to smoke."" The premise does not entail the antecedent; it"
+INF-099,"Daniel never smoked in his life, so he did not quit smoking.",Daniel used to smoke.,No,deepseek-v4-flash-0731,zero_shot,No,4.007450603823994e-05,0.9999599254939617,-10.124730110168457,No
+INF-121,The sprinter collapsed right after crossing the finish line.,The sprinter was suffering a myocardial infarction.,No,deepseek-v4-flash-0731,zero_shot,No,1.850355614109382e-06,0.9999981496443858,-13.200130863146441,No
+INF-123,Storm clouds gathered swiftly over the town.,It began raining heavily.,No,deepseek-v4-flash-0731,zero_shot,No,4.663954689655804e-06,0.9999953360453104,-12.275642159908555,No
+INF-124,She placed the kettle on the stove and lit the burner.,She brewed a cup of tea.,No,deepseek-v4-flash-0731,zero_shot,Yes,1.4174842920839208e-06,0.9999985825157078,-13.466625465342885,"We need answer single word Yes/No. Need decide if hypothesis follows from premise. Premise: She placed kettle on stove and lit burner. Hypothesis: She brewed a cup of tea. Does it follow? No, placing kettle and lighting burner could be for tea, but not necessarily. Need answer No."
+INF-125,The tumbler slipped from her hand onto the stone floor.,The tumbler shattered into pieces.,No,deepseek-v4-flash-0731,zero_shot,Yes,1.8847104251920208e-05,0.9999811528957481,-10.879132429177032,"We need answer single word Yes/No. Need decide if hypothesis follows from premise. Premise: tumbler slipped from her hand onto stone floor. Hypothesis: tumbler shattered into pieces. Does it follow? Not necessarily. A tumbler could be made of unbreakable material, or not shatter. Premise"
+INF-126,Smoke billowed out of the kitchen window.,There was a fire in the kitchen.,No,deepseek-v4-flash-0731,zero_shot,Invalid,0.00029378508116997067,0.9997062149188302,-8.132368246132598,"We need to decide if ""There was a fire in the kitchen"" follows from ""Smoke billowed out of the kitchen window."" The premise states smoke came out of the kitchen window. Does that necessarily imply a fire? Smoke could be from something else, like burning food, but that's still a fire? Actually"
+INF-128,Sirens wailed as the ambulance raced down the avenue.,Someone had been hurt in a crash.,No,deepseek-v4-flash-0731,zero_shot,Yes,2.1201447086151947e-05,0.9999787985529138,-10.76141991816324,"We need answer single word Yes/No. Need decide if hypothesis follows from premise. Premise: Sirens wailed as ambulance raced down avenue. Hypothesis: Someone had been hurt in a crash. Does it follow? Ambulance with sirens racing implies emergency, likely someone hurt, but not necessarily crash."
+INF-131,He pressed the brake pedal abruptly.,The vehicle came to a full stop.,No,deepseek-v4-flash-0731,zero_shot,No,3.510641124538947e-05,0.9999648935887546,-10.25709168058084,No
+INF-145,The cat knocked the porcelain cup off the desk.,The cup broke.,No,deepseek-v4-flash-0731,zero_shot,Yes,6.128487921207844e-05,0.9999387151207879,-9.699916127337339,"We need answer single word Yes/No. Need decide if hypothesis follows from premise. Premise: cat knocked porcelain cup off desk. Hypothesis: cup broke. Does it follow? In normal sense, knocking porcelain cup off desk likely breaks, but not necessarily. Premise doesn't state breaking. It is only likely/"
+INF-151,The sprinter crossed the finish line before collapsing.,The sprinter finished the race.,Yes,deepseek-v4-flash-0731,zero_shot,Yes,0.0004023400406912343,0.9995976599593088,-7.817810533526254,"We need answer single word Yes/No. Need decide if hypothesis follows from premise. Premise: ""The sprinter crossed the finish line before collapsing."" Hypothesis: ""The sprinter finished the race."" In normal sense, crossing finish line in a race means finishing the race. Even if collapsed after, yes. So"
+INF-156,Every pupil in the room failed the test.,No pupil in the room passed the test.,Yes,deepseek-v4-flash-0731,zero_shot,Yes,,,,Yes
+INF-001,The shopper purchased a sedan.,The shopper purchased an automobile.,Yes,deepseek-v4-flash-0731,few_shot,Yes,,,,Yes
+INF-002,A finch perched on the railing.,A bird perched on the railing.,Yes,deepseek-v4-flash-0731,few_shot,Yes,0.9913981504598084,0.008601849540191506,4.747138977050781,Yes
+INF-003,The cook chopped a carrot.,The cook chopped a vegetable.,Yes,deepseek-v4-flash-0731,few_shot,Yes,,,,Yes
+INF-005,The locomotive arrived at midnight.,The locomotive arrived.,Yes,deepseek-v4-flash-0731,few_shot,Yes,,,,Yes
+INF-006,Elena murmured the secret.,Elena spoke the secret.,Yes,deepseek-v4-flash-0731,few_shot,Yes,,,,Yes
+INF-028,The shopper did not purchase an automobile.,The shopper did not purchase a sedan.,Yes,deepseek-v4-flash-0731,few_shot,Yes,,,,"We need answer single word Yes/No. Need decide entailment. Premise: The shopper did not purchase an automobile. Hypothesis: The shopper did not purchase a sedan. Does it follow? Automobile is hypernym of sedan. If did not purchase an automobile, then did not purchase a sedan (since"
+INF-029,The shopper did not purchase a sedan.,The shopper did not purchase an automobile.,No,deepseek-v4-flash-0731,few_shot,Yes,,,,"We need answer single word Yes/No. Need decide entailment. Premise: The shopper did not purchase a sedan. Hypothesis: The shopper did not purchase an automobile. Does it follow? Sedan is a type of automobile. If did not purchase a sedan, does that entail did not purchase an automobile"
+INF-034,The shopper purchased an automobile.,The shopper purchased a sedan.,No,deepseek-v4-flash-0731,few_shot,Yes,0.0010392179804983393,0.9989607820195016,-6.868247032165527,"We need answer single word Yes/No. Need decide if hypothesis follows from premise. Premise: The shopper purchased an automobile. Hypothesis: The shopper purchased a sedan. Does automobile entail sedan? No, automobile is hypernym of sedan; purchasing an automobile doesn't necessarily mean sedan. Could be truck? Wait"
+INF-041,It is a counterfeit diamond.,It is a diamond.,No,deepseek-v4-flash-0731,few_shot,No,0.0006283820321452303,0.9993716179678549,-7.371733665466309,No
+INF-042,That is a toy pistol.,That is a pistol.,No,deepseek-v4-flash-0731,few_shot,Invalid,,,,"We need answer single word. Need decide. Premise: That is a toy pistol. Hypothesis: That is a pistol. Does it follow? ""toy pistol"" is not a real pistol; in normal sense, a toy pistol is an object resembling a pistol but not a firearm. So ""That is a pistol"
+INF-061,Daniel quit smoking last year.,Daniel used to smoke.,Yes,deepseek-v4-flash-0731,few_shot,Yes,,,,Yes
+INF-062,Daniel did not quit smoking last year.,Daniel used to smoke.,Yes,deepseek-v4-flash-0731,few_shot,Invalid,,,,"We need answer single word. Need decide. Premise: Daniel did not quit smoking last year. Hypothesis: Daniel used to smoke. Does it follow? ""quit smoking"" presupposes he smoked before. Negation ""did not quit smoking"" also presupposes he smoked? In normal sense, ""did not quit smoking"
+INF-064,Hannah regretted selling her apartment.,Hannah sold her apartment.,Yes,deepseek-v4-flash-0731,few_shot,Yes,,,,Yes
+INF-065,Hannah did not regret selling her apartment.,Hannah sold her apartment.,Yes,deepseek-v4-flash-0731,few_shot,Invalid,,,,"We need answer single word. Need evaluate. Premise: Hannah did not regret selling her apartment. Hypothesis: Hannah sold her apartment. ""Did not regret selling"" presupposes/factive complement? Regret is factive: regret selling implies sold. Negated regret? ""did not regret selling"" still presupposes that"
+INF-069,Lucas returned to Vienna.,Lucas had been in Vienna before.,Yes,deepseek-v4-flash-0731,few_shot,Yes,,,,Yes
+INF-071,It was Thomas who shattered the vase.,Someone shattered the vase.,Yes,deepseek-v4-flash-0731,few_shot,Yes,,,,Yes
+INF-091,Daniel claims that the earth is flat.,The earth is flat.,No,deepseek-v4-flash-0731,few_shot,No,0.0002978144703799095,0.9997021855296201,-8.118741989135742,No
+INF-095,He feigned being asleep.,He was asleep.,No,deepseek-v4-flash-0731,few_shot,No,0.00026695518600533964,0.9997330448139946,-8.22816276550293,No
+INF-097,"If Daniel used to smoke, he quit last year.",Daniel used to smoke.,No,deepseek-v4-flash-0731,few_shot,No,,,,No
+INF-099,"Daniel never smoked in his life, so he did not quit smoking.",Daniel used to smoke.,No,deepseek-v4-flash-0731,few_shot,No,,,,No
+INF-121,The sprinter collapsed right after crossing the finish line.,The sprinter was suffering a myocardial infarction.,No,deepseek-v4-flash-0731,few_shot,No,0.00038229027865651103,0.9996177097213435,-7.868947982788086,No
+INF-123,Storm clouds gathered swiftly over the town.,It began raining heavily.,No,deepseek-v4-flash-0731,few_shot,No,0.0002979618682814822,0.9997020381317185,-8.118247032165527,No
+INF-124,She placed the kettle on the stove and lit the burner.,She brewed a cup of tea.,No,deepseek-v4-flash-0731,few_shot,No,5.857489452004063e-05,0.99994142510548,-9.745145797729492,No
+INF-125,The tumbler slipped from her hand onto the stone floor.,The tumbler shattered into pieces.,No,deepseek-v4-flash-0731,few_shot,No,5.189571786282962e-05,0.9999481042821372,-9.866222381591797,No
+INF-126,Smoke billowed out of the kitchen window.,There was a fire in the kitchen.,No,deepseek-v4-flash-0731,few_shot,Invalid,0.0017089140279035252,0.9982910859720965,-6.370186805725098,"We need answer single word. Need decide if follows. Premise: Smoke billowed out of kitchen window. Hypothesis: There was a fire in kitchen. Does it follow? Smoke billowing out of kitchen window strongly suggests fire, but not necessarily? Could be smoke from cooking, smoke machine, etc. The instruction:"
+INF-128,Sirens wailed as the ambulance raced down the avenue.,Someone had been hurt in a crash.,No,deepseek-v4-flash-0731,few_shot,Yes,0.00015886811893725273,0.9998411318810628,-8.74727725982666,"We need answer single word Yes/No. Need decide if hypothesis follows from premise. Premise: ""Sirens wailed as the ambulance raced down the avenue."" Hypothesis: ""Someone had been hurt in a crash."" Does it follow? No, not necessarily. Ambulance could be responding to non-crash"
+INF-131,He pressed the brake pedal abruptly.,The vehicle came to a full stop.,No,deepseek-v4-flash-0731,few_shot,Yes,0.0011737680025886844,0.9988262319974113,-6.74636173248291,"We need answer single word Yes/No. Need decide if follows. Premise: He pressed the brake pedal abruptly. Hypothesis: The vehicle came to a full stop. Does pressing brake pedal abruptly entail full stop? No, pressing brake doesn't necessarily stop vehicle; could slow, brake failure, etc. So No."
+INF-145,The cat knocked the porcelain cup off the desk.,The cup broke.,No,deepseek-v4-flash-0731,few_shot,Yes,0.00023092467793873922,0.9997690753220612,-8.373188018798828,We need answer single word Yes/No. Need decide if hypothesis follows from premise. Premise: The cat knocked the porcelain cup off the desk. Hypothesis: The cup broke. Does it follow? Knocking off desk doesn't necessarily mean broke. Porcelain cup could survive? Typically likely but not entailed. So
+INF-151,The sprinter crossed the finish line before collapsing.,The sprinter finished the race.,Yes,deepseek-v4-flash-0731,few_shot,Yes,,,,"We need answer single word Yes/No. Need decide entailment. Premise: ""The sprinter crossed the finish line before collapsing."" Hypothesis: ""The sprinter finished the race."" Does crossing finish line entail finishing race? In normal sense, yes, crossing finish line in a race means finished the race. Need"
+INF-156,Every pupil in the room failed the test.,No pupil in the room passed the test.,Yes,deepseek-v4-flash-0731,few_shot,Yes,,,,Yes
+INF-001,The shopper purchased a sedan.,The shopper purchased an automobile.,Yes,deepseek-v4-flash-0731,cot,Yes,,,,"A sedan is a kind of automobile, so buying a sedan entails buying an automobile.
+Final Answer: Yes"
+INF-002,A finch perched on the railing.,A bird perched on the railing.,Yes,deepseek-v4-flash-0731,cot,Yes,,,,"A finch is a type of bird, so if a finch perched on the railing, a bird perched on the railing. This is guaranteed by the meaning of the word ""finch.""
+Final Answer: Yes"
+INF-003,The cook chopped a carrot.,The cook chopped a vegetable.,Yes,deepseek-v4-flash-0731,cot,Yes,,,,"A carrot is a type of vegetable, so chopping a carrot means chopping a vegetable.
+
+Final Answer: Yes"
+INF-005,The locomotive arrived at midnight.,The locomotive arrived.,Yes,deepseek-v4-flash-0731,cot,Yes,,,,"Arriving at midnight is a specific time of arriving, so the locomotive’s arrival is entailed.
+
+Final Answer: Yes"
+INF-006,Elena murmured the secret.,Elena spoke the secret.,Yes,deepseek-v4-flash-0731,cot,Yes,,,,"Murmuring is a type of speaking, so saying Elena murmured the secret entails that she spoke it.
+
+Final Answer: Yes"
+INF-028,The shopper did not purchase an automobile.,The shopper did not purchase a sedan.,Yes,deepseek-v4-flash-0731,cot,Yes,,,,"A sedan is a kind of automobile, so not purchasing an automobile means not purchasing a sedan. The premise guarantees the hypothesis.
+Final Answer: Yes"
+INF-029,The shopper did not purchase a sedan.,The shopper did not purchase an automobile.,No,deepseek-v4-flash-0731,cot,No,,,,"Not purchasing a sedan only rules out one type of automobile; the shopper could still have purchased another kind of vehicle. So the hypothesis is not guaranteed by the premise.
+
+Final Answer: No"
+INF-034,The shopper purchased an automobile.,The shopper purchased a sedan.,No,deepseek-v4-flash-0731,cot,No,,,,"An automobile is a general category that includes many vehicle types, not only sedans. The premise does not specify the kind of automobile purchased, so the hypothesis is not guaranteed.
+Final Answer: No"
+INF-041,It is a counterfeit diamond.,It is a diamond.,No,deepseek-v4-flash-0731,cot,No,,,,"A counterfeit diamond is not a genuine diamond; it is an imitation. Therefore, the premise does not imply the hypothesis and in fact rules it out.
+
+Final Answer: No"
+INF-042,That is a toy pistol.,That is a pistol.,No,deepseek-v4-flash-0731,cot,No,,,,"A toy pistol is a replica or plaything designed to look like a pistol, not an actual firearm. Therefore, calling it a toy pistol does not imply that it is a real pistol. The hypothesis is not guaranteed by the premise.
+
+Final Answer: No"
+INF-061,Daniel quit smoking last year.,Daniel used to smoke.,Yes,deepseek-v4-flash-0731,cot,Yes,,,,"Quitting smoking presupposes that Daniel previously smoked. Therefore, the hypothesis follows from the premise.
+Final Answer: Yes"
+INF-062,Daniel did not quit smoking last year.,Daniel used to smoke.,Yes,deepseek-v4-flash-0731,cot,Yes,,,,"The phrase “did not quit smoking” takes for granted that Daniel was a smoker before the time in question. So the premise implies he used to smoke.
+
+Final Answer: Yes"
+INF-064,Hannah regretted selling her apartment.,Hannah sold her apartment.,Yes,deepseek-v4-flash-0731,cot,Yes,,,,"""Regretted"" presupposes that the event described—selling her apartment—actually happened. Therefore, the premise entails that Hannah sold her apartment.
+
+Final Answer: Yes"
+INF-065,Hannah did not regret selling her apartment.,Hannah sold her apartment.,Yes,deepseek-v4-flash-0731,cot,Yes,,,,"The premise says Hannah did not regret selling her apartment, which takes for granted that the selling happened. So the hypothesis must be true.
+
+Final Answer: Yes"
+INF-069,Lucas returned to Vienna.,Lucas had been in Vienna before.,Yes,deepseek-v4-flash-0731,cot,Yes,,,,"""Returned"" means that Lucas came back to a place he had previously been. Therefore, the premise entails that Lucas had been in Vienna before.
+
+Final Answer: Yes"
+INF-071,It was Thomas who shattered the vase.,Someone shattered the vase.,Yes,deepseek-v4-flash-0731,cot,Yes,,,,"The premise identifies Thomas as the person who shattered the vase, so it directly implies that the vase was shattered by someone. Therefore, the hypothesis must be true.
+
+Final Answer: Yes"
+INF-091,Daniel claims that the earth is flat.,The earth is flat.,No,deepseek-v4-flash-0731,cot,No,,,,"Daniel's statement only reports what Daniel says, not whether the claim is true. The earth could be flat according to Daniel while actually being round.
+Final Answer: No"
+INF-095,He feigned being asleep.,He was asleep.,No,deepseek-v4-flash-0731,cot,No,,,,"Feigning being asleep means pretending to be asleep, which requires that he was not actually asleep. Therefore the hypothesis contradicts the premise.
+
+Final Answer: No"
+INF-097,"If Daniel used to smoke, he quit last year.",Daniel used to smoke.,No,deepseek-v4-flash-0731,cot,No,,,,"The premise is a conditional statement: it tells us what happened if Daniel used to smoke, but it does not assert that he actually did. The hypothesis claims Daniel used to smoke, which is left open by the premise.
+Final Answer: No"
+INF-099,"Daniel never smoked in his life, so he did not quit smoking.",Daniel used to smoke.,No,deepseek-v4-flash-0731,cot,No,,,,"The premise explicitly states Daniel never smoked in his life, which directly contradicts the hypothesis that he used to smoke. Therefore, the hypothesis cannot be true if the premise is true.
+
+Final Answer: No"
+INF-121,The sprinter collapsed right after crossing the finish line.,The sprinter was suffering a myocardial infarction.,No,deepseek-v4-flash-0731,cot,No,,,,"Collapsing after a race can have many causes, such as exhaustion, dehydration, or heatstroke, not just a heart attack. The premise does not state or imply that the sprinter had a myocardial infarction. So the hypothesis is not guaranteed.
+
+Final Answer: No"
+INF-123,Storm clouds gathered swiftly over the town.,It began raining heavily.,No,deepseek-v4-flash-0731,cot,No,,,,"Storm clouds gathering can lead to rain, but the premise does not state that rain actually began or that it was heavy. The hypothesis is only a plausible outcome, not guaranteed.
+
+Final Answer: No"
+INF-124,She placed the kettle on the stove and lit the burner.,She brewed a cup of tea.,No,deepseek-v4-flash-0731,cot,No,,,,"The premise only says she put a kettle on the stove and lit the burner, which suggests heating water but does not state that tea was brewed. Brewing tea involves additional actions and ingredients not mentioned, so it is not guaranteed.  
+Final Answer: No"
+INF-125,The tumbler slipped from her hand onto the stone floor.,The tumbler shattered into pieces.,No,deepseek-v4-flash-0731,cot,No,,,,"The premise describes the tumbler falling onto a hard surface, which makes shattering likely, but it does not state that the tumbler actually broke. The hypothesis is a plausible outcome, not a necessary consequence.
+
+Final Answer: No"
+INF-126,Smoke billowed out of the kitchen window.,There was a fire in the kitchen.,No,deepseek-v4-flash-0731,cot,No,,,,"Smoke can come from sources other than a fire, such as burnt food or a smoke machine. The premise only states that smoke came out of the kitchen window, not what caused it. So the hypothesis is not guaranteed.
+Final Answer: No"
+INF-128,Sirens wailed as the ambulance raced down the avenue.,Someone had been hurt in a crash.,No,deepseek-v4-flash-0731,cot,No,,,,"An ambulance with sirens indicates an emergency, but not specifically a crash; it could be a medical issue or other emergency. The premise leaves open what happened, so the hypothesis is not guaranteed.
+
+Final Answer: No"
+INF-131,He pressed the brake pedal abruptly.,The vehicle came to a full stop.,No,deepseek-v4-flash-0731,cot,No,,,,"Pressing the brake pedal abruptly indicates an action, not the outcome of the vehicle stopping. The vehicle could slow down, skid, or fail to stop entirely. Therefore, the hypothesis is not guaranteed.
+
+Final Answer: No"
+INF-145,The cat knocked the porcelain cup off the desk.,The cup broke.,No,deepseek-v4-flash-0731,cot,No,,,,"The premise says the cup was knocked off the desk, but it does not state what happened when it landed. It could have landed without breaking, so the hypothesis is not guaranteed.
+
+Final Answer: No"
+INF-151,The sprinter crossed the finish line before collapsing.,The sprinter finished the race.,Yes,deepseek-v4-flash-0731,cot,Yes,,,,"Crossing the finish line in a race normally means completing the race, so the sprinter finished. The premise directly supports this.
+
+Final Answer: Yes"
+INF-156,Every pupil in the room failed the test.,No pupil in the room passed the test.,Yes,deepseek-v4-flash-0731,cot,Yes,,,,"Failing a test normally means not passing it, so if every pupil failed, then none of them passed. The hypothesis is guaranteed by the premise.
+
+Final Answer: Yes"

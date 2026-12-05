@@ -57,17 +57,21 @@ I could not verify live pages from this environment, so confirm details on Uni B
    ```python
    !pip -q install -r requirements.txt
    ```
-7. For gated HF models (Meta Llama), add HF token as Kaggle Secret:
+7. HF token is optional for the default ungated mirror. Required only for gated models (e.g. Meta Llama original after approval):
    - Add-ons > Secrets > `HF_TOKEN`
    - In notebook:
    ```python
-   from kaggle_secrets import UserSecretsClient
    import os
-   os.environ["HF_TOKEN"] = UserSecretsClient().get_secret("HF_TOKEN")
+   # Optional - only needed for gated models:
+   # from kaggle_secrets import UserSecretsClient
+   # os.environ["HF_TOKEN"] = UserSecretsClient().get_secret("HF_TOKEN")
+   # Optional - switch back to gated original after Meta approval:
+   # os.environ["MODEL_ID"] = "meta-llama/Meta-Llama-3-8B-Instruct"
    ```
 8. Run evaluation:
    ```python
-   !python -m src.evaluate --backend hf --model meta-llama/Meta-Llama-3-8B-Instruct --strategies zero_shot few_shot
+   # Uses MODEL_ID env var or ungated HF default from src/config.py
+   !python -m src.evaluate --backend hf --strategies zero_shot few_shot
    !python -m src.analyze
    ```
 9. Download results:
@@ -80,7 +84,7 @@ I could not verify live pages from this environment, so confirm details on Uni B
 
 ### Kaggle troubleshooting
 - **OOM**: restart kernel, use `device_map="auto"`, close other notebooks. 8B fp16 may offload to CPU RAM on T4.
-- **Gated model 403**: accept Meta license on HF and ensure HF_TOKEN is for same account.
+- **Gated model 403**: accept Meta license on HF, set `HF_TOKEN`, and set `MODEL_ID=meta-llama/Meta-Llama-3-8B-Instruct`. For ungated runs, leave `MODEL_ID` unset to use the mirror.
 - **Session dies**: results in `results/` are saved incrementally; cache files allow resume if you re-upload workspace.
 
 ---
@@ -110,15 +114,19 @@ I could not verify live pages from this environment, so confirm details on Uni B
    ```python
    !pip -q install -r requirements.txt
    ```
-7. Set HF token securely (do not hardcode in shared notebook):
+7. HF token is optional for the default ungated mirror; only needed for gated models:
    ```python
    import os
-   from getpass import getpass
-   os.environ["HF_TOKEN"] = getpass("HF_TOKEN: ")
+   # Optional - gated models only:
+   # from getpass import getpass
+   # os.environ["HF_TOKEN"] = getpass("HF_TOKEN: ")
+   # Optional - switch back after Meta approval:
+   # os.environ["MODEL_ID"] = "meta-llama/Meta-Llama-3-8B-Instruct"
    ```
 8. Run:
    ```python
-   !python -m src.evaluate --backend hf --model meta-llama/Meta-Llama-3-8B-Instruct --strategies zero_shot few_shot
+   # Uses MODEL_ID env var or ungated HF default from src/config.py
+   !python -m src.evaluate --backend hf --strategies zero_shot few_shot
    !python -m src.analyze
    ```
 9. Copy results to Drive:
@@ -141,8 +149,13 @@ I could not verify live pages from this environment, so confirm details on Uni B
 
 ### Local/GPU HF run
 ```powershell
-$env:HF_TOKEN="hf_..."
-python -m src.evaluate --backend hf --model meta-llama/Meta-Llama-3-8B-Instruct --strategies zero_shot few_shot
+# Default: ungated mirror, no HF_TOKEN required
+python -m src.evaluate --backend hf --strategies zero_shot few_shot
+
+# After Meta approval, switch back to gated original:
+# $env:MODEL_ID="meta-llama/Meta-Llama-3-8B-Instruct"
+# $env:HF_TOKEN="hf_..."
+# python -m src.evaluate --backend hf --strategies zero_shot few_shot
 python -m src.analyze
 ```
 

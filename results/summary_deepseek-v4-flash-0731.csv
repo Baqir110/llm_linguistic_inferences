@@ -1,0 +1,4 @@
+model,strategy,n_samples,accuracy,acc_ci_low,acc_ci_high,macro_f1,balanced_accuracy,false_positive_rate,false_negative_rate,invalid_rate,acc_excl_contested,acc_lexical,f1_lexical,bacc_lexical,acc_presupposition,f1_presupposition,bacc_presupposition,acc_plausible_non_ent,f1_plausible_non_ent,bacc_plausible_non_ent
+deepseek-v4-flash-0731,cot,180,0.9389,0.9,0.9722,0.9657,0.9389,0.0111,0.0,0.0556,0.9432,0.9667,0.9831,0.9667,0.9333,0.9652,0.9333,0.9167,0.9483,0.9167
+deepseek-v4-flash-0731,few_shot,180,0.7167,0.65,0.7722,0.7517,0.7167,0.3556,0.0,0.1056,0.7216,0.7167,0.7222,0.7167,0.7333,0.8024,0.7333,0.7,0.7182,0.7
+deepseek-v4-flash-0731,zero_shot,180,0.7056,0.6389,0.7667,0.7097,0.7056,0.4222,0.0,0.0833,0.7045,0.8167,0.8225,0.8167,0.6667,0.6915,0.6667,0.6333,0.5951,0.6333
