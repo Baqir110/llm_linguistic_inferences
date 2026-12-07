@@ -135,6 +135,22 @@ All prompts share the same task definition. I also fixed the random seed to `1` 
 
 > **Comparability caveat:** Ollama, Groq, Cloudflare, and HF mirror runs differ in weights, quantization, runtime, and logprob availability. I treat cross-backend logprob margins as non-comparable; plain Yes/No accuracy and F1 are the main cross-model metrics.
 
+### Model identity / artifact pinning (used in this project)
+
+| Proposal family | Exact model ID/tag used | Backend/runtime | Manifest |
+|---|---|---|---|
+| Llama 3 8B | `llama3:latest` (Ollama tag) | Ollama local | `results/manifest_llama3_latest.json` |
+| Llama 3 8B (official HF) | `meta-llama/Meta-Llama-3-8B-Instruct` | HF transformers + bitsandbytes 4-bit | `results/manifest_meta-llama_Meta-Llama-3-8B-Instruct.json` |
+| Llama 3 8B mirror | `unsloth/llama-3-8b-Instruct-bnb-4bit` | HF transformers 4-bit | `results/manifest_unsloth_llama-3-8b-Instruct-bnb-4bit.json` |
+| Mistral 7B | `mistral:7b` (Ollama tag) | Ollama local | `results/manifest_mistral_7b.json` |
+| Qwen 2.5 7B | `qwen2.5:7b` (Ollama tag) | Ollama local | `results/manifest_qwen2.5_7b.json` |
+| Mixtral 8x7B | `mixtral:8x7b` (Ollama tag) | Ollama local | `results/manifest_mixtral_8x7b.json` |
+| GPT-OSS 20B | `openai/gpt-oss-20b` | Groq OpenAI-compatible API | `results/manifest_openai_gpt-oss-20b.json` |
+| Llama 3.3 70B cloud substitute | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | Cloudflare Workers AI | `results/manifest_@cf_meta_llama-3.3-70b-instruct-fp8-fast.json` |
+| Llama 3.3/Meta 70B original (local) | `meta-llama/Meta-Llama-3-70B-Instruct` | AirLLM 4-bit layer-streamed | `results/manifest_meta-llama_Meta-Llama-3-70B-Instruct.json` |
+
+*Pinning note:* for Ollama tags, the manifest records the exact tag used; for stricter artifact pinning, also record `ollama show <model>` digest in future runs. Cloud/local/HF runs are labeled with backend/runtime because weights/quantization differ.
+
 ## 5. Metrics
 
 I split metrics into two groups to keep the main comparison readable.
