@@ -2,7 +2,6 @@
 \usepackage[a4paper,margin=2.2cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-% \usepackage[english]{babel}
 \usepackage{lmodern}
 \usepackage{booktabs}
 \usepackage{longtable}
@@ -10,8 +9,6 @@
 \usepackage{graphicx}
 \usepackage{hyperref}
 \usepackage{xcolor}
-
-
 \hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
 \title{Evaluating Large Language Models on Simple Linguistic Inferences}
 \author{Muhammad Baqir (Matriculation No. 2184791)\\Supervisor: Dr. Luke Burke\\University of Bamberg\\Course: GdI-Proj-B/M: LLMs and Linguistic Theory (WS 2026/27)}
@@ -19,29 +16,8 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-This project evaluates open-weight large language models (LLMs) on a controlled 180-item benchmark of simple linguistic inferences: lexical entailment/monotonicity, presupposition projection/filtering, and plausible non-entailment versus strictly entailed event relations, plus 30 synonym-replacement perturbations. Models from 7B to 70B are tested under zero-shot, few-shot, and chain-of-thought prompting across local and API backends. Larger 70B models perform best (up to 96.7\% accuracy), while smaller models show higher false-positive and presupposition/negation errors. Few-shot prompting often improves performance, but CoT effects are model-dependent. Human validation by 12 independent annotators shows strong agreement with the gold labels (Fleiss' kappa = 0.886; majority-vs-gold = 97.22\%). Results are reported as controlled benchmark evidence, with explicit limitations for backend comparability, dataset size, and incomplete local 70B CoT.
+This project evaluates open-weight LLMs on a controlled 180-item benchmark of simple linguistic inferences: lexical entailment/monotonicity, presupposition projection/filtering, and plausible non-entailment versus strictly entailed event relations, plus 30 synonym-replacement perturbations. Models from 7B to 70B were tested under zero-shot, few-shot, and chain-of-thought prompting. Larger 70B models performed best (up to 96.7\% accuracy), while smaller models showed higher false-positive and presupposition/negation errors. Few-shot often improved performance, but CoT effects were model-dependent. Human validation by 12 annotators showed strong agreement (Fleiss' kappa = 0.886; majority-vs-gold = 97.22\%).
 \end{abstract}
-
-\section{Introduction}
-Large language models produce fluent text, but fluency does not by itself show that a model applies semantic rules. This project tests whether current open-weight LLMs can make simple linguistic inferences where the answer should follow from meaning, scope, and presupposition structure rather than world knowledge or plausibility.
-
-\subsection{Related Work}
-The project is situated in the debate on whether LLMs capture linguistic knowledge/theory. Piantadosi (2023) argues that modern LMs learn meaningful linguistic structure, while Fox \& Katzir (2024) and M\"uller (2025) argue that predictive success does not amount to a satisfying explanatory linguistic theory. Futrell \& Mahowald (2026) and Suzuki \& Sugawara (2026) summarize this broader debate. Basmov, Goldberg, and Tsarfaty (2024) motivate the benchmark by showing that simple linguistic inferences and plausibility controls expose blind spots missed by standard NLI-style evaluations. Related neighboring work includes Kamath et al. (2024) on scope ambiguities, Lan et al. (2024) on poverty-of-the-stimulus arguments, and Kallini et al. (2025) on possible/impossible languages.
-
-\section{Research Questions}
-\begin{itemize}
-\item \textbf{RQ1 (Rule application vs. world knowledge):} Do models correctly handle lexical entailment/monotonicity and presupposition projection/filtering, while rejecting plausible but non-entailed continuations?
-\item \textbf{RQ2 (Prompt influence):} How does accuracy change under zero-shot, few-shot, and chain-of-thought (CoT) prompting?
-\item \textbf{RQ3 (Model size/architecture):} How do smaller open-weight models compare with larger / mixture / higher-parameter models?
-\item \textbf{RQ4 (Targeted error analysis):} Which linguistic aspects drive characteristic errors?
-\end{itemize}
-
-\section{Dataset}
-The benchmark contains 180 main items (60 lexical entailment, 60 presupposition, 60 plausible non-entailment/strict event controls), balanced 30 Yes/30 No per category, plus 30 synonym-replacement perturbation items (paired by \texttt{base\_id}). Four contested items are flagged for uncontested-set sensitivity analysis.
-
-\section{Method and Experimental Setup}
-Models were evaluated with deterministic settings (temperature 0.0). Prompt strategies: zero-shot, few-shot (4 balanced examples), and CoT (final answer parsed as \texttt{Final Answer: Yes/No}). HF direct runs use exact next-token Yes/No log-probabilities; Ollama/OpenAI-compatible runs use available top-logprob approximations. Logprob margins are not compared across backends. Runs are cached with manifests and raw predictions.
-
 \section{Results}
 \begin{small}
 \begin{longtable}{p{4.2cm}p{1.2cm}rrrrrrr}
@@ -54,34 +30,36 @@ Model & Strategy & Acc & 95\% CI & Macro-F1 & Bal.Acc & Lex & Presup & Plaus.\\
 Model & Strategy & Acc & 95\% CI & Macro-F1 & Bal.Acc & Lex & Presup & Plaus.\\
 \midrule
 \endhead
-llama3:latest & cot & 0.5944 & [0.5278,0.6611] & 0.6006 & 0.5944 & 0.7333 & 0.6500 & 0.4000 \
-llama3:latest & few\_shot & 0.7722 & [0.7056,0.8333] & 0.7662 & 0.7722 & 0.8500 & 0.7667 & 0.7000 \
-llama3:latest & zero\_shot & 0.6778 & [0.6111,0.7444] & 0.6459 & 0.6778 & 0.7833 & 0.7167 & 0.5333 \
-unsloth/llama-3-8b-Instruct-bnb-4bit & few\_shot & 0.8167 & [0.7556,0.8722] & 0.8118 & 0.8167 & 0.8667 & 0.8000 & 0.7833 \
-unsloth/llama-3-8b-Instruct-bnb-4bit & zero\_shot & 0.6500 & [0.5833,0.7167] & 0.6220 & 0.6500 & 0.7667 & 0.6833 & 0.5000 \
-meta-llama/Meta-Llama-3-8B-Instruct & few\_shot & 0.8222 & [0.7667,0.8778] & 0.8184 & 0.8222 & 0.8667 & 0.8000 & 0.8000 \
-meta-llama/Meta-Llama-3-8B-Instruct & zero\_shot & 0.6611 & [0.5944,0.7278] & 0.6340 & 0.6611 & 0.7833 & 0.7000 & 0.5000 \
-mistral:7b & cot & 0.7611 & [0.6944,0.8222] & 0.7552 & 0.7611 & 0.9000 & 0.7000 & 0.6833 \
-mistral:7b & few\_shot & 0.7389 & [0.6722,0.8001] & 0.7215 & 0.7389 & 0.8667 & 0.7333 & 0.6167 \
-mistral:7b & zero\_shot & 0.6889 & [0.6222,0.7500] & 0.6651 & 0.6889 & 0.8333 & 0.7167 & 0.5167 \
-mixtral:8x7b & cot & 0.7667 & [0.7000,0.8222] & 0.7631 & 0.7667 & 0.9000 & 0.7167 & 0.6833 \
-mixtral:8x7b & few\_shot & 0.8556 & [0.8056,0.9056] & 0.8572 & 0.8556 & 0.9000 & 0.8333 & 0.8333 \
-mixtral:8x7b & zero\_shot & 0.7778 & [0.7165,0.8333] & 0.8006 & 0.7778 & 0.8833 & 0.7667 & 0.6833 \
-qwen2.5:7b & cot & 0.9000 & [0.8556,0.9389] & 0.8998 & 0.9000 & 0.8667 & 0.9000 & 0.9333 \
-qwen2.5:7b & few\_shot & 0.9056 & [0.8610,0.9444] & 0.9054 & 0.9056 & 0.8833 & 0.9000 & 0.9333 \
-qwen2.5:7b & zero\_shot & 0.8667 & [0.8111,0.9111] & 0.8663 & 0.8667 & 0.8333 & 0.8667 & 0.9000 \
-openai/gpt-oss-20b & cot & 0.9056 & [0.8556,0.9444] & 0.9184 & 0.9056 & 0.9500 & 0.9000 & 0.8667 \
-openai/gpt-oss-20b & few\_shot & 0.3667 & [0.2944,0.4389] & 0.4764 & 0.3667 & 0.4833 & 0.4000 & 0.2167 \
-openai/gpt-oss-20b & zero\_shot & 0.4389 & [0.3611,0.5056] & 0.5986 & 0.4389 & 0.6167 & 0.3833 & 0.3167 \
-@cf/meta/llama-3.3-70b-instruct-fp8-fast & cot & 0.9667 & [0.9333,0.9889] & 0.9666 & 0.9667 & 0.9833 & 0.9833 & 0.9333 \
-@cf/meta/llama-3.3-70b-instruct-fp8-fast & few\_shot & 0.9667 & [0.9389,0.9889] & 0.9667 & 0.9667 & 0.9333 & 0.9667 & 1.0000 \
-@cf/meta/llama-3.3-70b-instruct-fp8-fast & zero\_shot & 0.9444 & [0.9056,0.9778] & 0.9443 & 0.9444 & 0.9500 & 0.9667 & 0.9167 \
-meta-llama/Meta-Llama-3-70B-Instruct & few\_shot & 0.9556 & [0.9278,0.9833] & 0.9555 & 0.9556 & 0.8833 & 0.9833 & 1.0000 \
-meta-llama/Meta-Llama-3-70B-Instruct & zero\_shot & 0.8889 & [0.8389,0.9278] & 0.8880 & 0.8889 & 0.8833 & 0.8667 & 0.9167 \
+llama3:latest & cot & 0.5944 & [0.5278,0.6611] & 0.6006 & 0.5944 & 0.7333 & 0.6500 & 0.4000 \\
+llama3:latest & few\_shot & 0.7722 & [0.7056,0.8333] & 0.7662 & 0.7722 & 0.8500 & 0.7667 & 0.7000 \\
+llama3:latest & zero\_shot & 0.6778 & [0.6111,0.7444] & 0.6459 & 0.6778 & 0.7833 & 0.7167 & 0.5333 \\
+unsloth/llama-3-8b-Instruct-bnb-4bit & few\_shot & 0.8167 & [0.7556,0.8722] & 0.8118 & 0.8167 & 0.8667 & 0.8000 & 0.7833 \\
+unsloth/llama-3-8b-Instruct-bnb-4bit & zero\_shot & 0.6500 & [0.5833,0.7167] & 0.6220 & 0.6500 & 0.7667 & 0.6833 & 0.5000 \\
+meta-llama/Meta-Llama-3-8B-Instruct & few\_shot & 0.8222 & [0.7667,0.8778] & 0.8184 & 0.8222 & 0.8667 & 0.8000 & 0.8000 \\
+meta-llama/Meta-Llama-3-8B-Instruct & zero\_shot & 0.6611 & [0.5944,0.7278] & 0.6340 & 0.6611 & 0.7833 & 0.7000 & 0.5000 \\
+mistral:7b & cot & 0.7611 & [0.6944,0.8222] & 0.7552 & 0.7611 & 0.9000 & 0.7000 & 0.6833 \\
+mistral:7b & few\_shot & 0.7389 & [0.6722,0.8001] & 0.7215 & 0.7389 & 0.8667 & 0.7333 & 0.6167 \\
+mistral:7b & zero\_shot & 0.6889 & [0.6222,0.7500] & 0.6651 & 0.6889 & 0.8333 & 0.7167 & 0.5167 \\
+mixtral:8x7b & cot & 0.7667 & [0.7000,0.8222] & 0.7631 & 0.7667 & 0.9000 & 0.7167 & 0.6833 \\
+mixtral:8x7b & few\_shot & 0.8556 & [0.8056,0.9056] & 0.8572 & 0.8556 & 0.9000 & 0.8333 & 0.8333 \\
+mixtral:8x7b & zero\_shot & 0.7778 & [0.7165,0.8333] & 0.8006 & 0.7778 & 0.8833 & 0.7667 & 0.6833 \\
+qwen2.5:7b & cot & 0.9000 & [0.8556,0.9389] & 0.8998 & 0.9000 & 0.8667 & 0.9000 & 0.9333 \\
+qwen2.5:7b & few\_shot & 0.9056 & [0.8610,0.9444] & 0.9054 & 0.9056 & 0.8833 & 0.9000 & 0.9333 \\
+qwen2.5:7b & zero\_shot & 0.8667 & [0.8111,0.9111] & 0.8663 & 0.8667 & 0.8333 & 0.8667 & 0.9000 \\
+openai/gpt-oss-20b & cot & 0.9056 & [0.8556,0.9444] & 0.9184 & 0.9056 & 0.9500 & 0.9000 & 0.8667 \\
+openai/gpt-oss-20b & few\_shot & 0.3667 & [0.2944,0.4389] & 0.4764 & 0.3667 & 0.4833 & 0.4000 & 0.2167 \\
+openai/gpt-oss-20b & zero\_shot & 0.4389 & [0.3611,0.5056] & 0.5986 & 0.4389 & 0.6167 & 0.3833 & 0.3167 \\
+deepseek-v4-flash-0731 & cot & 0.9389 & [0.9000,0.9722] & 0.9657 & 0.9389 & 0.9667 & 0.9333 & 0.9167 \\
+deepseek-v4-flash-0731 & few\_shot & 0.7167 & [0.6500,0.7722] & 0.7517 & 0.7167 & 0.7167 & 0.7333 & 0.7000 \\
+deepseek-v4-flash-0731 & zero\_shot & 0.7056 & [0.6389,0.7667] & 0.7097 & 0.7056 & 0.8167 & 0.6667 & 0.6333 \\
+@cf/meta/llama-3.3-70b-instruct-fp8-fast & cot & 0.9667 & [0.9333,0.9889] & 0.9666 & 0.9667 & 0.9833 & 0.9833 & 0.9333 \\
+@cf/meta/llama-3.3-70b-instruct-fp8-fast & few\_shot & 0.9667 & [0.9389,0.9889] & 0.9667 & 0.9667 & 0.9333 & 0.9667 & 1.0000 \\
+@cf/meta/llama-3.3-70b-instruct-fp8-fast & zero\_shot & 0.9444 & [0.9056,0.9778] & 0.9443 & 0.9444 & 0.9500 & 0.9667 & 0.9167 \\
+meta-llama/Meta-Llama-3-70B-Instruct & few\_shot & 0.9556 & [0.9278,0.9833] & 0.9555 & 0.9556 & 0.8833 & 0.9833 & 1.0000 \\
+meta-llama/Meta-Llama-3-70B-Instruct & zero\_shot & 0.8889 & [0.8389,0.9278] & 0.8880 & 0.8889 & 0.8833 & 0.8667 & 0.9167 \\
 \bottomrule
 \end{longtable}
 \end{small}
-
 \subsection{Effect Sizes}
 \begin{small}
 \begin{longtable}{p{1.2cm}p{4.1cm}p{4.1cm}rrrr}
@@ -89,29 +67,26 @@ meta-llama/Meta-Llama-3-70B-Instruct & zero\_shot & 0.8889 & [0.8389,0.9278] & 0
 \toprule
 Type & A & B & Acc A & Acc B & Delta & 95\% CI\\
 \midrule
-Strategy & llama3:latest zero\_shot & llama3:latest few\_shot & 0.6778 & 0.7722 & +0.0944 & [0.0389, 0.1556] \
-Strategy & llama3:latest zero\_shot & llama3:latest cot & 0.6778 & 0.5944 & -0.0833 & [-0.1500, -0.0167] \
-Strategy & mistral:7b zero\_shot & mistral:7b few\_shot & 0.6889 & 0.7389 & +0.0500 & [0.0111, 0.0889] \
-Strategy & mistral:7b zero\_shot & mistral:7b cot & 0.6889 & 0.7611 & +0.0722 & [0.0333, 0.1167] \
-Strategy & mixtral:8x7b zero\_shot & mixtral:8x7b few\_shot & 0.7778 & 0.8556 & +0.0778 & [0.0222, 0.1333] \
-Strategy & qwen2.5:7b zero\_shot & qwen2.5:7b few\_shot & 0.8667 & 0.9056 & +0.0389 & [0.0111, 0.0722] \
-Strategy & unsloth/llama-3-8b-Instruct-bnb-4bit zero\_shot & unsloth/llama-3-8b-Instruct-bnb-4bit few\_shot & 0.6500 & 0.8167 & +0.1667 & [0.1111, 0.2278] \
-Strategy & meta-llama/Meta-Llama-3-8B-Instruct zero\_shot & meta-llama/Meta-Llama-3-8B-Instruct few\_shot & 0.6611 & 0.8222 & +0.1611 & [0.1000, 0.2222] \
-Strategy & meta-llama/Meta-Llama-3-70B-Instruct zero\_shot & meta-llama/Meta-Llama-3-70B-Instruct few\_shot & 0.8889 & 0.9556 & +0.0667 & [0.0278, 0.1056] \
-Strategy & @cf/meta/llama-3.3-70b-instruct-fp8-fast zero\_shot & @cf/meta/llama-3.3-70b-instruct-fp8-fast few\_shot & 0.9444 & 0.9667 & +0.0222 & [-0.0056, 0.0556] \
-Strategy & openai/gpt-oss-20b zero\_shot & openai/gpt-oss-20b cot & 0.4389 & 0.9056 & +0.4667 & [0.3943, 0.5389] \
-Model & llama3:latest zero\_shot & unsloth/llama-3-8b-Instruct-bnb-4bit zero\_shot & 0.6778 & 0.6500 & -0.0278 & [-0.0667, 0.0056] \
-Model & mistral:7b zero\_shot & qwen2.5:7b zero\_shot & 0.6889 & 0.8667 & +0.1778 & [0.1111, 0.2444] \
-Model & mixtral:8x7b few\_shot & qwen2.5:7b few\_shot & 0.8556 & 0.9056 & +0.0500 & [0.0000, 0.1000] \
-Model & qwen2.5:7b few\_shot & @cf/meta/llama-3.3-70b-instruct-fp8-fast few\_shot & 0.9056 & 0.9667 & +0.0611 & [0.0222, 0.1000] \
-Model & meta-llama/Meta-Llama-3-8B-Instruct few\_shot & meta-llama/Meta-Llama-3-70B-Instruct few\_shot & 0.8222 & 0.9556 & +0.1333 & [0.0833, 0.1889] \
+Strategy & llama3:latest zero\_shot & llama3:latest few\_shot & 0.6778 & 0.7722 & +0.0944 & [0.0389, 0.1556] \\
+Strategy & llama3:latest zero\_shot & llama3:latest cot & 0.6778 & 0.5944 & -0.0833 & [-0.1500, -0.0167] \\
+Strategy & mistral:7b zero\_shot & mistral:7b few\_shot & 0.6889 & 0.7389 & +0.0500 & [0.0111, 0.0889] \\
+Strategy & mistral:7b zero\_shot & mistral:7b cot & 0.6889 & 0.7611 & +0.0722 & [0.0333, 0.1167] \\
+Strategy & mixtral:8x7b zero\_shot & mixtral:8x7b few\_shot & 0.7778 & 0.8556 & +0.0778 & [0.0222, 0.1333] \\
+Strategy & qwen2.5:7b zero\_shot & qwen2.5:7b few\_shot & 0.8667 & 0.9056 & +0.0389 & [0.0111, 0.0722] \\
+Strategy & unsloth/llama-3-8b-Instruct-bnb-4bit zero\_shot & unsloth/llama-3-8b-Instruct-bnb-4bit few\_shot & 0.6500 & 0.8167 & +0.1667 & [0.1111, 0.2278] \\
+Strategy & meta-llama/Meta-Llama-3-8B-Instruct zero\_shot & meta-llama/Meta-Llama-3-8B-Instruct few\_shot & 0.6611 & 0.8222 & +0.1611 & [0.1000, 0.2222] \\
+Strategy & meta-llama/Meta-Llama-3-70B-Instruct zero\_shot & meta-llama/Meta-Llama-3-70B-Instruct few\_shot & 0.8889 & 0.9556 & +0.0667 & [0.0278, 0.1056] \\
+Strategy & @cf/meta/llama-3.3-70b-instruct-fp8-fast zero\_shot & @cf/meta/llama-3.3-70b-instruct-fp8-fast few\_shot & 0.9444 & 0.9667 & +0.0222 & [-0.0056, 0.0556] \\
+Strategy & openai/gpt-oss-20b zero\_shot & openai/gpt-oss-20b cot & 0.4389 & 0.9056 & +0.4667 & [0.3943, 0.5389] \\
+Model & llama3:latest zero\_shot & unsloth/llama-3-8b-Instruct-bnb-4bit zero\_shot & 0.6778 & 0.6500 & -0.0278 & [-0.0667, 0.0056] \\
+Model & mistral:7b zero\_shot & qwen2.5:7b zero\_shot & 0.6889 & 0.8667 & +0.1778 & [0.1111, 0.2444] \\
+Model & mixtral:8x7b few\_shot & qwen2.5:7b few\_shot & 0.8556 & 0.9056 & +0.0500 & [0.0000, 0.1000] \\
+Model & qwen2.5:7b few\_shot & @cf/meta/llama-3.3-70b-instruct-fp8-fast few\_shot & 0.9056 & 0.9667 & +0.0611 & [0.0222, 0.1000] \\
+Model & meta-llama/Meta-Llama-3-8B-Instruct few\_shot & meta-llama/Meta-Llama-3-70B-Instruct few\_shot & 0.8222 & 0.9556 & +0.1333 & [0.0833, 0.1889] \\
 \bottomrule
 \end{longtable}
 \end{small}
-
 \subsection{Human Annotation Agreement}
-Twelve human annotators independently labeled all 180 main items (blind template). Fleiss' kappa = 0.8860, mean pairwise kappa = 0.8861, majority-vs-gold = 0.9722. 37/180 items had any disagreement; all are documented in \texttt{results/human\_disagreement\_adjudication.csv}.
-
 \begin{table}[h]
 \centering
 \caption{IAA summary.}
@@ -125,24 +100,8 @@ Majority vote vs gold & 180 & 0.9722 & 0.9444 \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\section{Limitations and Threats to Validity}
-The dataset is small and self-authored (180 items). Some models were run as proxy tags/backends (Ollama tags, Cloudflare fp8-fast, AirLLM 4-bit) and are labeled accordingly. Local original 70B CoT is still running (cache-resumable); Cloudflare 70B CoT is complete as a labeled substitute. Human IAA is strong but based on provided annotation files; the 4 majority-vs-gold conflicts were kept with linguistic rationale and documented.
-
+\section{Limitations}
+The dataset is small and self-authored (180 items). Some models were run as proxy tags/backends and are labeled accordingly. Local original 70B CoT is still running (cache-resumable). Human IAA is strong but based on provided annotation files.
 \section{Conclusion}
-Larger 70B models perform best on this controlled inference benchmark, while smaller models show systematic world-knowledge and presupposition/negation failures. Few-shot prompting often helps, but CoT effects are model-dependent. The results support a cautious conclusion: LLMs can handle many simple inferences, but controlled semantic tests still reveal reliability gaps.
-
-\section*{References}
-\small
-\begin{itemize}
-\item Basmov, V., Goldberg, Y., \& Tsarfaty, R. (2024). Simple Linguistic Inferences of Large Language Models (LLMs): Blind Spots and Blinders. \textit{TACL / arXiv:2305.14785}.
-\item Fox, D., \& Katzir, R. (2024). Large Language Models and theoretical linguistics. \textit{Theoretical Linguistics}, 50(1-2).
-\item Futrell, R., \& Mahowald, K. (2026). How linguistics learned to stop worrying and love the language models. \textit{Behavioral and Brain Sciences}, 49, e198.
-\item Kallini, J., Papadimitriou, I., Futrell, R., Mahowald, K., \& Potts, C. (2025). Mission: Impossible Language Models.
-\item Kamath, S., Schuster, S., Vajjala, S., \& Reddy, S. (2024). Scope Ambiguities in Large Language Models. \textit{TACL}.
-\item Lan, N., Chemla, E., \& Katzir, R. (2024). Large Language Models and the Argument from the Poverty of the Stimulus. \textit{Linguistic Inquiry}, 57(2).
-\item M\"uller, S. (2025). LLMs and linguistic theory (course-listed discussion).
-\item Piantadosi, S. T. (2023). Modern language models refute Chomsky's approach to language. \textit{Lingbuzz preprint}.
-\item Suzuki, R., \& Sugawara, Y. (2026). LLMs and linguistic theory survey (course-listed arXiv preprint).
-\end{itemize}
+Larger 70B models perform best on this controlled inference benchmark, while smaller models show systematic world-knowledge and presupposition/negation failures. Few-shot prompting often helps, but CoT effects are model-dependent.
 \end{document}

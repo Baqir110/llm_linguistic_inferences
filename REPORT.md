@@ -12,7 +12,7 @@ This project evaluates open-weight large language models (LLMs) on a controlled 
 ## Executive summary
 
 - **Task**: Evaluate LLMs on three inference types — lexical entailment, presupposition, and plausible non-entailment — using a balanced 180-item benchmark (90 Yes/90 No) plus 30 synonym-replacement perturbation items.
-- **Runs completed**: 9 model configs across Ollama, Groq, Cloudflare, local HF, and local AirLLM. Best observed: `@cf/meta/llama-3.3-70b-instruct-fp8-fast` cloud fp8-fast (94–97% acc); strongest local 70B run: `meta-llama/Meta-Llama-3-70B-Instruct` via AirLLM 4-bit (89–96% on zero/few-shot); strongest small local: `qwen2.5:7b` (87–91%).
+- **Runs completed**: 10 model configs across Ollama, Groq, Cloudflare, local HF, local AirLLM, and SAIA/Academic Cloud (including 1 extra DeepSeek run). Best observed: `@cf/meta/llama-3.3-70b-instruct-fp8-fast` cloud fp8-fast (94–97% acc); strongest local 70B run: `meta-llama/Meta-Llama-3-70B-Instruct` via AirLLM 4-bit (89–96% on zero/few-shot); strongest small local: `qwen2.5:7b` (87–91%).
 - **Main finding**: Plausible non-entailment and presupposition are the hardest categories for weaker models (model-dependent); weaker models show high false-positive/over-entailment rates. Few-shot often helps; CoT effects are model-dependent.
 - **HF exact-logit check**: Completed on official gated `meta-llama/Meta-Llama-3-8B-Instruct` (4-bit bitsandbytes on RTX 4060, `zero_shot`/`few_shot`, exact `prob_yes/prob_no/logprob_margin`) and on ungated mirror `unsloth/llama-3-8b-Instruct-bnb-4bit` for comparison.
 - **Key gaps**: 70B local AirLLM CoT is still running (slow layer-streamed inference, cache-resumable); dataset is small/self-authored; 37/180 human-labeled items had any disagreement (adjudication log recommended). GPT-4o/GPT-3.5 are optional extras (not run).
@@ -92,7 +92,7 @@ The code supports three backends:
 - **Hugging Face** for local transformer models, with exact Yes/No token probabilities for direct prompts.
 - **OpenAI API** for OpenAI-compatible chat models.
 
-Real evaluations were run through Ollama on four models: `llama3:latest` (Llama 3 8B class), `mistral:7b` (Mistral 7B class), `mixtral:8x7b` (Mixtral 8x7B), and `qwen2.5:7b` (Qwen 2.5 7B). I also ran `openai/gpt-oss-20b` through Groq (GPT-OSS 20B) and `@cf/meta/llama-3.3-70b-instruct-fp8-fast` through Cloudflare Workers AI. In addition, a local `meta-llama/Meta-Llama-3-70B-Instruct` run was performed (original gated Meta weights, Llama 3.3 70B class) via AirLLM 4-bit layer-streamed inference on RTX 4060 8GB using pre-split shards on `D:\Model\shards` (zero/few-shot + 30-item perturbation complete; CoT resumed in background, cache-resumable). The Cloudflare model is an fp8-fast Llama 3.3 70B variant - close to the proposal target, but not the same runtime/quantization as this local AirLLM run.
+Real evaluations were run through Ollama on four models: `llama3:latest` (Llama 3 8B class), `mistral:7b` (Mistral 7B class), `mixtral:8x7b` (Mixtral 8x7B), and `qwen2.5:7b` (Qwen 2.5 7B). `openai/gpt-oss-20b` (GPT-OSS 20B) was run via Groq, `@cf/meta/llama-3.3-70b-instruct-fp8-fast` via Cloudflare Workers AI, and `deepseek-v4-flash-0731` via SAIA/Academic Cloud (extra run, not in the target model-family list). In addition, a local `meta-llama/Meta-Llama-3-70B-Instruct` run was performed (original gated Meta weights, Llama 3.3 70B class) via AirLLM 4-bit layer-streamed inference on RTX 4060 8GB using pre-split shards on `D:\Model\shards` (zero/few-shot + 30-item perturbation complete; CoT resumed in background, cache-resumable). The Cloudflare model is an fp8-fast Llama 3.3 70B variant - close to the proposal target, but not the same runtime/quantization as this local AirLLM run.
 
 The table below summarizes proposal coverage and run status.
 
@@ -202,7 +202,7 @@ I also ran the test suite after these changes. Result: **13 passed**.
 
 ## 7. Results
 
-The table below mixes local Ollama runs, cloud/API runs, and one local Hugging Face exact-logit mirror. These are real saved results, not estimates. The HF row uses `unsloth/llama-3-8b-Instruct-bnb-4bit`, a 4-bit quantized ungated mirror of Meta-Llama-3-8B-Instruct, run locally on an RTX 4060 for exact next-token log-probability extraction while official gated Meta access was pending.
+The table below mixes local Ollama runs, cloud/API runs, local HF exact-logit runs, and one SAIA/Academic Cloud extra run. These are real saved results, not estimates. The HF rows include official gated `meta-llama/Meta-Llama-3-8B-Instruct` and the ungated mirror `unsloth/llama-3-8b-Instruct-bnb-4bit` (both 4-bit, exact next-token log-probability extraction).
 
 ### Main results (primary metrics)
 
@@ -229,6 +229,9 @@ The table below mixes local Ollama runs, cloud/API runs, and one local Hugging F
 | openai/gpt-oss-20b (Groq) | zero_shot | 0.4389 | 0.3611-0.5056 | 0.5986 | 0.4389 | 0.6167 | 0.3833 | 0.3167 |
 | openai/gpt-oss-20b (Groq) | few_shot | 0.3667 | 0.2944-0.4389 | 0.4764 | 0.3667 | 0.4833 | 0.4000 | 0.2167 |
 | openai/gpt-oss-20b (Groq) | cot | 0.9056 | 0.8556-0.9444 | 0.9184 | 0.9056 | 0.9500 | 0.9000 | 0.8667 |
+| deepseek-v4-flash-0731 (SAIA/Academic Cloud, extra) | zero_shot | 0.7056 | 0.6389-0.7667 | 0.7097 | 0.7056 | 0.8167 | 0.6667 | 0.6333 |
+| deepseek-v4-flash-0731 (SAIA/Academic Cloud, extra) | few_shot | 0.7167 | 0.6500-0.7722 | 0.7517 | 0.7167 | 0.7167 | 0.7333 | 0.7000 |
+| deepseek-v4-flash-0731 (SAIA/Academic Cloud, extra) | cot | 0.9389 | 0.9000-0.9722 | 0.9657 | 0.9389 | 0.9667 | 0.9333 | 0.9167 |
 | @cf/meta/llama-3.3-70b-instruct-fp8-fast (Cloudflare) | zero_shot | 0.9444 | 0.9056-0.9778 | 0.9443 | 0.9444 | 0.9500 | 0.9667 | 0.9167 |
 | @cf/meta/llama-3.3-70b-instruct-fp8-fast (Cloudflare) | few_shot | 0.9667 | 0.9389-0.9889 | 0.9667 | 0.9667 | 0.9333 | 0.9667 | 1.0000 |
 | @cf/meta/llama-3.3-70b-instruct-fp8-fast (Cloudflare) | cot | 0.9667 | 0.9333-0.9889 | 0.9666 | 0.9667 | 0.9833 | 0.9833 | 0.9333 |
@@ -376,7 +379,7 @@ The error labels in `results/error_attribution.csv` are **rule-based heuristics*
 - **Negation/presupposition/factivity errors** appeared across models, showing that logical scope and trigger handling are still difficult.
 - **Format errors** were rare, but Mixtral zero-shot had 12 format errors in the heuristic attribution and a 6.67% invalid rate overall; that should be checked manually.
 
-Full table: `results/error_attribution.csv`. Figure 1 (`results/category_accuracy_comparison.png`) shows per-category accuracy by model/strategy; Figure 2 (`results/fp_fn_rates.png`) shows false-positive/false-negative rates.
+Full table: `results/error_attribution.csv`. Figure 1 (`results/category_accuracy_comparison.png`) shows per-category accuracy by model/strategy; Figure 2 (`results/fp_fn_rates.png`) shows false-positive/false-negative rates. Paired delta CIs are saved in `results/effect_size_deltas.csv`; the LaTeX source is `REPORT.tex`.
 
 ## 8. Human Annotation Agreement
 
