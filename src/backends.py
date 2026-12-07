@@ -223,6 +223,57 @@ class HuggingFaceBackend:
                                logprob_margin=margin)
 
 
+class AirLLMBackend:
+    """Layer-streamed local inference via AirLLM (for very large models on small GPUs).
+
+    Uses generation + Yes/No parsing (no exact next-token logprobs). Intended for
+    large gated/local models like Meta-Llama-3-70B-Instruct when full HF loading is infeasible.
+    """
+
+    def __init__(self, model_id: str, compression: str = "4bit", layer_shards_saving_path: str = r"D:\Model\shards"):
+        import torch
+
+        os.environ.setdefault("HF_HOME", r"D:\Model\hf_cache")
+        os.environ.setdefault("HF_HUB_CACHE", r"D:\Model\hf_cache\hub")
+        os.environ.setdefault("TRANSFORMERS_CACHE", r"D:\Model\hf_cache\transformers")
+
+        from airllm import AutoModel
+
+        token = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+        self.torch = torch
+        self.model = AutoModel.from_pretrained(
+            model_id,
+            hf_token=token,
+            compression=compression,
+            layer_shards_saving_path=layer_shards_saving_path,
+        )
+        self.tokenizer = self.model.tokenizer
+
+    def _build_prompt(self, prompt: str, system_prompt: str) -> str:
+        if getattr(self.tokenizer, "chat_template", None):
+            messages = [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": prompt},
+            ]
+            return self.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        return f"{system_prompt}\n\n{prompt}"
+
+    def predict(self, prompt: str, system_prompt: str, is_cot: bool = False) -> ModelPrediction:
+        text = self._build_prompt(prompt, system_prompt)
+        inputs = self.tokenizer(text, return_tensors="pt")
+        max_new_tokens = COT_MAX_TOKENS if is_cot else 16
+        with self.torch.no_grad():
+            out = self.model.generate(
+                **inputs,
+                max_new_tokens=max_new_tokens,
+                use_cache=True,
+                return_dict_in_generate=True,
+            )
+        seq = out.sequences[0] if hasattr(out, "sequences") else out[0]
+        raw = self.tokenizer.decode(seq[inputs["input_ids"].shape[1]:], skip_special_tokens=True)
+        return ModelPrediction(raw_text=raw, predicted_label=parse_binary_label(raw, is_cot=is_cot))
+
+
 class OpenAIBackend:
     """OpenAI-compatible chat models (OpenAI, Groq, OpenRouter, etc.) with first-token logprobs for direct prompts."""
 

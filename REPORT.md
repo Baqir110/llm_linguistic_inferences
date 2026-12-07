@@ -3,10 +3,10 @@
 ## Executive summary
 
 - **Task**: Evaluate LLMs on three inference types — lexical entailment, presupposition, and plausible non-entailment — using a balanced 180-item benchmark (90 Yes/90 No) plus 30 perturbation pairs.
-- **Runs completed**: 8 model configs across Ollama, Groq, Cloudflare, and local HF. Best observed: `@cf/meta/llama-3.3-70b-instruct-fp8-fast` (94–97% acc); strongest small local: `qwen2.5:7b` (87–91%).
+- **Runs completed**: 9 model configs across Ollama, Groq, Cloudflare, local HF, and local AirLLM. Best observed: `@cf/meta/llama-3.3-70b-instruct-fp8-fast` cloud fp8-fast (94–97% acc); strongest local 70B run: `meta-llama/Meta-Llama-3-70B-Instruct` via AirLLM 4-bit (89–96% on zero/few-shot); strongest small local: `qwen2.5:7b` (87–91%).
 - **Main finding**: Plausible non-entailment is the hardest category; weaker models show high false-positive/over-entailment rates. Few-shot often helps; CoT effects are model-dependent.
 - **HF exact-logit check**: Completed on official gated `meta-llama/Meta-Llama-3-8B-Instruct` (4-bit bitsandbytes on RTX 4060, `zero_shot`/`few_shot`, exact `prob_yes/prob_no/logprob_margin`) and on ungated mirror `unsloth/llama-3-8b-Instruct-bnb-4bit` for comparison.
-- **Key gaps**: No independent human inter-annotator agreement; OpenAI GPT proposal models not run; dataset small and partly theory-dependent. Results should be read as class-project evidence, not general certification.
+- **Key gaps**: No independent human inter-annotator agreement; OpenAI GPT proposal models not run; 70B CoT was infeasible on local AirLLM (layer-streamed, ~1 item/hour) so 70B is reported for zero/few-shot + perturbation only; dataset small and partly theory-dependent. Results should be read as class-project evidence, not general certification.
 
 ## 1. Project overview
 
@@ -77,11 +77,9 @@ The code supports three backends:
 - **Hugging Face** for local transformer models, with exact Yes/No token probabilities for direct prompts.
 - **OpenAI API** for OpenAI-compatible chat models.
 
-I ran real evaluations through Ollama on four models: `llama3:latest`, `mistral:7b`, `mixtral:8x7b`, and `qwen2.5:7b` (Qwen was an extra model, not in the original proposal). I also ran `openai/gpt-oss-20b` through Groq (OpenAI-compatible API) and `@cf/meta/llama-3.3-70b-instruct-fp8-fast` through Cloudflare Workers AI. The Cloudflare model is an fp8-fast Llama 3.3 70B variant — close to the proposal target, but not the same as a local/HF exact setup.
+I ran real evaluations through Ollama on four models: `llama3:latest`, `mistral:7b`, `mixtral:8x7b`, and `qwen2.5:7b` (Qwen was an extra model, not in the original proposal). I also ran `openai/gpt-oss-20b` through Groq (OpenAI-compatible API) and `@cf/meta/llama-3.3-70b-instruct-fp8-fast` through Cloudflare Workers AI. In addition, I ran a local `meta-llama/Meta-Llama-3-70B-Instruct` (original gated Meta weights) via AirLLM 4-bit layer-streamed inference on RTX 4060 8GB using pre-split shards on `D:\Model\shards` (zero/few-shot + 30-item perturbation complete; CoT was attempted but skipped after 3/180 items because it ran at ~1 item/hour). The Cloudflare model is an fp8-fast Llama 3.3 70B variant - close to the proposal target, but not the same runtime/quantization as this local AirLLM run.
 
-On top of that, I ran **exact-logit Hugging Face checks** on both the official gated `meta-llama/Meta-Llama-3-8B-Instruct` (Meta access approved) and the ungated mirror `unsloth/llama-3-8b-Instruct-bnb-4bit`. Both were run locally on an RTX 4060 with `--load-in-4bit --strategies zero_shot few_shot`. For direct prompts, these runs give exact next-token log-probabilities (`prob_yes`, `prob_no`, `logprob_margin`).
-
-I tried a free OpenRouter model as well, but the key in `apikeys.env` did not authenticate for OpenRouter chat completions. The table below summarizes proposal coverage and run status.
+The table below summarizes proposal coverage and run status.
 
 ### Proposal vs. completed runs
 
@@ -90,13 +88,14 @@ I tried a free OpenRouter model as well, but the key in `apikeys.env` did not au
 | Llama 3 8B (Ollama/local) | Completed (variant) | `llama3:latest` via Ollama, 180×3 + 30 perturbations | Not pinned to `llama3:8b` tag in saved run; manifest records exact tag. |
 | Mistral 7B | Completed | `mistral:7b` via Ollama, 180×3 + 30 perturbations | — |
 | Mixtral 8x7B | Completed | `mixtral:8x7b` via Ollama, 180×3 + 30 perturbations | — |
-| Llama 3.3 70B / 70B-class | Completed with labeled substitute (cloud) | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` via Cloudflare Workers AI, 180×3 + 30 perturbations | **Cloud run used** because exact local 70B was infeasible on this machine. fp8-fast quantized variant; not the same weights/runtime as local Ollama/HF exact 70B. Direct local `llama3.3:70b` via Ollama failed with HTTP 500 (likely RAM/VRAM/resource limit on 32GB RAM/8GB VRAM). Any future exact 70B run should be on a larger GPU/cloud instance and labeled with exact model/tag. |
+| Llama 3.3 70B / 70B-class (cloud substitute) | Completed | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` via Cloudflare Workers AI, 180×3 + 30 perturbations | fp8-fast quantized cloud variant; not identical to original local/HF Meta 70B weights/runtime. |
+| Meta-Llama-3-70B-Instruct (original, local AirLLM) | Partially completed (zero/few-shot + perturbation) | `meta-llama/Meta-Llama-3-70B-Instruct` via AirLLM 4-bit layer-streamed inference on RTX 4060 8GB (`D:\Model\shards`), 180×2 + 30×2 perturbations | Local original gated Meta weights run. CoT omitted because AirLLM layer streaming was ~1 item/hour for 400-token CoT (infeasible). Labeled as 4-bit AirLLM local inference, not full in-memory HF. |
 | GPT-4o | Blocked | — | OpenAI API quota/billing constraint. |
 | GPT-3.5-turbo / current replacement | Blocked | — | Original model deprecated; replacement not run due to quota/cost. |
 | Meta-Llama-3-8B-Instruct (HF exact-logit) | Completed (official gated, 4-bit local load) | `meta-llama/Meta-Llama-3-8B-Instruct` via HF transformers + bitsandbytes 4-bit on RTX 4060, `zero_shot`/`few_shot` | Official gated Meta weights; access approved. Loaded in 4-bit on 8GB VRAM for exact next-token direct-prompt `prob_yes/prob_no/logprob_margin`. Also ran ungated mirror `unsloth/llama-3-8b-Instruct-bnb-4bit` for comparison. |
 | Extra (not in proposal) | Completed | `qwen2.5:7b` (Ollama), `openai/gpt-oss-20b` (Groq) | Clearly labeled as extra/non-proposal runs. |
 
-**Impact of blocked/substituted runs on conclusions:** Official gated `meta-llama/Meta-Llama-3-8B-Instruct` is now run (4-bit local load on RTX 4060). Remaining gaps are GPT-4o/GPT-3.5-family (quota/deprecation) and the exact local 70B original runtime (Cloudflare fp8-fast used as labeled cloud substitute). Conclusions about “current LLMs” are still limited to the tested models/configurations.
+****Impact of blocked/substituted runs on conclusions:** Official gated meta-llama/Meta-Llama-3-8B-Instruct is now run (4-bit local HF on RTX 4060). The original Meta 70B is also run locally via AirLLM 4-bit for zero/few-shot + perturbation, but CoT was infeasible due to layer-streaming latency. Remaining gaps are GPT-4o/GPT-3.5-family (quota/deprecation) and a full in-memory/HF exact 70B + CoT run. Conclusions about "current LLMs" remain limited to tested models/configurations.
 
 The numbers below come from saved result files.
 
@@ -199,6 +198,8 @@ The table below mixes local Ollama runs, cloud/API runs, and one local Hugging F
 | @cf/meta/llama-3.3-70b-instruct-fp8-fast (Cloudflare) | zero_shot | 0.9444 | 0.9056-0.9778 | 0.9443 | 0.9444 | 0.9500 | 0.9667 | 0.9167 |
 | @cf/meta/llama-3.3-70b-instruct-fp8-fast (Cloudflare) | few_shot | 0.9667 | 0.9389-0.9889 | 0.9667 | 0.9667 | 0.9333 | 0.9667 | 1.0000 |
 | @cf/meta/llama-3.3-70b-instruct-fp8-fast (Cloudflare) | cot | 0.9667 | 0.9333-0.9889 | 0.9666 | 0.9667 | 0.9833 | 0.9833 | 0.9333 |
+| meta-llama/Meta-Llama-3-70B-Instruct (AirLLM 4-bit local, original) | zero_shot | 0.8889 | 0.8389-0.9278 | 0.8880 | 0.8889 | 0.8833 | 0.8667 | 0.9167 |
+| meta-llama/Meta-Llama-3-70B-Instruct (AirLLM 4-bit local, original) | few_shot | 0.9556 | 0.9278-0.9833 | 0.9555 | 0.9556 | 0.8833 | 0.9833 | 1.0000 |
 
 ### What stands out
 
@@ -234,6 +235,8 @@ The table below mixes local Ollama runs, cloud/API runs, and one local Hugging F
 | @cf/meta/llama-3.3-70b-instruct-fp8-fast (Cloudflare) | zero_shot | 0.1000 | 0.0111 | 0.0000 | 0.9432 |
 | @cf/meta/llama-3.3-70b-instruct-fp8-fast (Cloudflare) | few_shot | 0.0556 | 0.0111 | 0.0000 | 0.9659 |
 | @cf/meta/llama-3.3-70b-instruct-fp8-fast (Cloudflare) | cot | 0.0667 | 0.0000 | 0.0000 | 0.9659 |
+| meta-llama/Meta-Llama-3-70B-Instruct (AirLLM 4-bit local) | zero_shot | 0.2000 | 0.0222 | 0.0000 | 0.8864 |
+| meta-llama/Meta-Llama-3-70B-Instruct (AirLLM 4-bit local) | few_shot | 0.0889 | 0.0000 | 0.0000 | 0.9545 |
 
 High false positive rates point to over-entailment. Llama3 and Mistral show that pattern clearly, which lines up with their tendency to accept plausible but unsupported statements.
 
@@ -263,6 +266,8 @@ High false positive rates point to over-entailment. Llama3 and Mistral show that
 | @cf/meta/llama-3.3-70b-instruct-fp8-fast (Cloudflare) | zero_shot | 0.9667 | 0.9667 | 0.9667 | 1.0000 |
 | @cf/meta/llama-3.3-70b-instruct-fp8-fast (Cloudflare) | few_shot | 0.9333 | 0.9000 | 0.9333 | 0.9333 |
 | @cf/meta/llama-3.3-70b-instruct-fp8-fast (Cloudflare) | cot | 0.9667 | 0.9667 | 1.0000 | 0.9667 |
+| meta-llama/Meta-Llama-3-70B-Instruct (AirLLM 4-bit local) | zero_shot | 0.9667 | 0.8667 | 0.8667 | 0.9000 |
+| meta-llama/Meta-Llama-3-70B-Instruct (AirLLM 4-bit local) | few_shot | 1.0000 | 0.9000 | 0.9000 | 0.9000 |
 
 This is a small robustness check (30 pairs), so I would not draw strong conclusions from it by itself.
 
@@ -301,7 +306,7 @@ Full table: `results/error_attribution.csv`. Figures: `results/category_accuracy
 
 | Limitation | Why it matters | How to address it |
 |---|---|---|
-| Some proposal models still not run | The proposal listed more models; current results are still incomplete. | Run the remaining planned models (`llama3.3:70b` or an exact 70B tag, GPT-4o, a current GPT-3.5 replacement such as `gpt-4o-mini`) when resources/API access are available. Save raw predictions and manifests for every run. I attempted `llama3.3:70b` locally but got an Ollama 500 Internal Server Error (likely memory/resource limit). The optional HF exact-logit check has now been run on a 4-bit ungated mirror (`unsloth/llama-3-8b-Instruct-bnb-4bit`) on RTX 4060; repeat on official gated `meta-llama/Meta-Llama-3-8B-Instruct` once Meta approval arrives. |
+| Some proposal models still not run / partially run | The 4-page proposal listed more models; current results are still incomplete. | Run remaining planned models (GPT-4o / current GPT-3.5-family replacement such as `gpt-4o-mini`, and any missing proposal-specific local IDs) when resources/API access are available. Original `meta-llama/Meta-Llama-3-70B-Instruct` was run locally via AirLLM 4-bit (zero/few-shot + perturbation); 70B CoT needs a faster runtime. Save raw predictions and manifests for every run. |
 | No independent human inter-annotator agreement | One person or one team can miss label problems. | Ask at least 2 independent annotators to label items using the same written rules. Start with all 4 contested items and a sample of tricky items; ideally label all 180. Compute agreement (for example Cohen's kappa for two people, Fleiss' kappa for more). Resolve disagreements by discussion and document final decisions. |
 | Log-probability scores are not fully comparable across backends | HF gives exact token logits, while Ollama/OpenAI often give top-logprob approximations. | Do not compare raw logprob margins across different backends as if they were identical. The new HF 4-bit mirror run provides exact next-token `prob_yes/prob_no/logprob_margin` for direct prompts; compare it separately from Ollama top-logprob approximations. For fair comparison, use the same backend/weights where possible, and always report plain Yes/No accuracy for all models. |
 | Plagiarism risk in writing/code | Copying text or code can cause serious academic problems. | Write text in your own words, cite sources for ideas, keep notes of where ideas came from, and do not copy benchmark text from papers. For code, write your own implementation, keep commit history, and run a plagiarism/originality check before submission. |
@@ -331,7 +336,7 @@ python -m src.analyze
 
 ## 10. Limits and threats to validity
 
-I want to be clear about what this report does and does not cover. I ran real tests for four local Ollama models (`llama3:latest`, `mistral:7b`, `mixtral:8x7b`, `qwen2.5:7b`), one Groq API model (`openai/gpt-oss-20b`), one Cloudflare Workers AI model (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`, an fp8-fast Llama 3.3 70B variant), and local HF exact-logit runs on both the official gated `meta-llama/Meta-Llama-3-8B-Instruct` (4-bit on RTX 4060, Meta access approved) and the ungated mirror `unsloth/llama-3-8b-Instruct-bnb-4bit` (`zero_shot`/`few_shot`). The code and data checks pass.
+I want to be clear about what this report does and does not cover. I ran real tests for four local Ollama models (`llama3:latest`, `mistral:7b`, `mixtral:8x7b`, `qwen2.5:7b`), one Groq API model (`openai/gpt-oss-20b`), one Cloudflare Workers AI model (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`, an fp8-fast Llama 3.3 70B variant), local HF exact-logit runs for official gated `meta-llama/Meta-Llama-3-8B-Instruct` (4-bit on RTX 4060) and the ungated mirror `unsloth/llama-3-8b-Instruct-bnb-4bit` (`zero_shot`/`few_shot`), and a local original `meta-llama/Meta-Llama-3-70B-Instruct` AirLLM 4-bit run (`zero_shot`/`few_shot` + perturbation; CoT infeasible). The code and data checks pass.
 
 **Main threats to validity:**
 - **Label validity**: No independent inter-annotator agreement; 4 contested items are flagged, but single-team authorship remains a risk.
@@ -341,7 +346,11 @@ I want to be clear about what this report does and does not cover. I ran real te
 - **Statistical scope**: Multiple comparisons increase false-positive risk; Holm correction is reported for key pre-selected tests, but the study is still exploratory.
 - **Error attribution**: Heuristic labels were spot-audited (60 items, agent-assisted), not independently human-validated.
 
-What is still missing externally: OpenAI GPT proposal models (quota/deprecation) and independent human agreement scores. These gaps should be closed before treating the results as strong evidence beyond this class project.
+What is still missing externally: OpenAI GPT proposal models (quota/deprecation), 70B CoT on a feasible runtime, and independent human agreement scores. These gaps should be closed before treating the results as strong evidence beyond this class project.
+
+### AirLLM 70B local run (new)
+
+The local AirLLM 70B run used the original gated `meta-llama/Meta-Llama-3-70B-Instruct` weights with 4-bit layer streaming (`compression=4bit`, shards in `D:\Model\shards`, HF cache on `D:\Model\hf_cache`). It completed zero-shot and few-shot (180 items each) plus the 30-item perturbation set. CoT was attempted but stopped after 3/180 items because generation was ~1 item/hour on this setup; CoT is therefore reported as not completed for this local 70B path. The zero/few-shot results (88.9% / 95.6%) are strong and close to the Cloudflare fp8-fast 70B substitute, but the runs are not directly identical (different backend/runtime/quantization path).
 
 ## 11. Final thoughts
 
@@ -356,12 +365,13 @@ The runs we do have already show useful patterns. Qwen2.5:7b performed best over
 - [x] Balanced benchmark (180) + perturbations (30) + data card.
 - [x] Reproducible code with tests (`13 passed`).
 - [x] Run manifests, caches, raw predictions, summaries, plots.
-- [x] Real runs for 8 model configs (llama3, mistral, mixtral, qwen2.5, gpt-oss-20b via Groq, llama-3.3-70b-instruct-fp8-fast via Cloudflare, official gated meta-llama/Meta-Llama-3-8B-Instruct HF 4-bit exact-logit, unsloth/llama-3-8b-Instruct-bnb-4bit mirror).
+- [x] Real runs for 9 model configs (llama3, mistral, mixtral, qwen2.5, gpt-oss-20b via Groq, llama-3.3-70b-instruct-fp8-fast via Cloudflare, official gated meta-llama/Meta-Llama-3-8B-Instruct HF 4-bit exact-logit, unsloth/llama-3-8b-Instruct-bnb-4bit mirror, meta-llama/Meta-Llama-3-70B-Instruct local AirLLM 4-bit zero/few-shot+perturbation).
 - [x] Significance tests (McNemar, key Holm-corrected comparisons) and exploratory error attribution (heuristic, 60-item agent-assisted spot-audit).
 - [x] Annotation protocol/template for human agreement.
 - [x] Official gated Meta HF exact-logit check completed (`meta-llama/Meta-Llama-3-8B-Instruct`, 4-bit on RTX 4060, `zero_shot`/`few_shot`) plus unsloth mirror comparison.
 - [ ] Independent human inter-annotator agreement (kappa) completed by real annotators.
-- [ ] Remaining proposal models run (GPT-4o/GPT-3.5-family, exact local 70B original) or explicitly justified.
+- [x] Original Meta-Llama-3-70B-Instruct run locally via AirLLM 4-bit (zero/few-shot + perturbation); CoT skipped due to AirLLM latency (documented).
+- [ ] Remaining proposal models run (GPT-4o/GPT-3.5-family) or explicitly justified; 70B CoT/full in-memory HF run still pending.
 - [ ] Final plagiarism/originality check before submission.
 
 ## Appendix A: Human annotation package

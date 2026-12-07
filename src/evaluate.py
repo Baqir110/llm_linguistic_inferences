@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.backends import HuggingFaceBackend, OllamaBackend, OpenAIBackend
+from src.backends import AirLLMBackend, HuggingFaceBackend, OllamaBackend, OpenAIBackend
 from src.config import resolve_model_id
 from src.metrics import classify_error, compute_perturbation_consistency, compute_summary_metrics
 from src.prompts import FEW_SHOT_EXAMPLES, SYSTEM_PROMPT, TASK_DEFINITION, build_prompt
@@ -31,6 +31,8 @@ def build_backend(backend_type: str, model_name: str, base_url: str | None = Non
         return OllamaBackend(model_name=model_name)
     if backend_type == "hf":
         return HuggingFaceBackend(model_id=model_name, load_in_4bit=load_in_4bit)
+    if backend_type == "airllm":
+        return AirLLMBackend(model_id=model_name)
     if backend_type == "openai":
         return OpenAIBackend(model_name=model_name, base_url=base_url)
     raise ValueError(f"Unknown backend: {backend_type}")
@@ -146,7 +148,7 @@ def _write_manifest(out_dir: Path, args, model_label: str, data_path: Path, pert
 
 def main():
     parser = argparse.ArgumentParser(description="Evaluate LLMs on simple linguistic inferences.")
-    parser.add_argument("--backend", choices=["ollama", "hf", "openai"], required=True)
+    parser.add_argument("--backend", choices=["ollama", "hf", "openai", "airllm"], required=True)
     parser.add_argument(
         "--model",
         default=None,
