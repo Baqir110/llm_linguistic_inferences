@@ -375,7 +375,7 @@ Per-annotator vs gold (all 180 items):
 
 **Provenance (as recorded):** 12 annotation files were provided by the project owner as independent human annotations collected with the blind template (no gold labels/model outputs). The files are preserved as-is in `annotation/` and `results/human/`. No annotator identities/personal data are included in the repo.
 
-**Disagreements:** 37/180 items had any disagreement across annotators. Majority vote agrees with gold on 97.22% of items. A formal adjudication log for the 37 disagreement items is recommended for final camera-ready submission (template: `annotation/disagreement_resolution_template.csv`); until adjudicated, gold labels remain the project labels and disagreements are reported transparently.
+**Disagreements/adjudication:** 37/180 items had any disagreement across annotators. Majority vote agrees with gold on 97.22% of items. A full adjudication log is provided in `results/human_disagreement_adjudication.csv` (all 37 items). Resolution: 32 keep gold (majority agrees), 1 keep gold but contested (`INF-076`, already flagged contested), 4 keep gold despite majority-vs-gold mismatch with linguistic rationale noted (`INF-062`, `INF-063`, `INF-083`, `INF-132`). No gold labels were silently changed; all decisions are documented.
 
 ## 8. Limitations and how to address them
 
@@ -433,7 +433,7 @@ The local AirLLM 70B run used the original gated `meta-llama/Meta-Llama-3-70B-In
 No. It is split into lexical entailment/monotonicity, presupposition projection/filtering, and plausible non-entailment vs. strictly entailed events. The plausible category intentionally contains both non-entailed (No) and strictly entailed (Yes) controls so models cannot win by always rejecting plausible text.
 
 **Q2. Why trust the gold labels?**  
-Labels follow the project’s linguistic rule definitions, contested items were flagged, and 12 human annotators independently labeled all 180 items (Fleiss kappa 0.886, majority-vs-gold 0.972). Remaining 37 disagreement items are documented for adjudication.
+Labels follow the project’s linguistic rule definitions, contested items were flagged, and 12 human annotators independently labeled all 180 items (Fleiss kappa 0.886, majority-vs-gold 0.972). All 37 disagreement items are documented in an adjudication log with rationale (no silent gold-label changes).
 
 **Q3. Are model comparisons fair?**  
 Only partially across backends. All models were evaluated on the same items and prompts, but backends/quantization/runtime differ (Ollama/Groq/Cloudflare/HF/AirLLM). Therefore accuracy/F1 are compared as primary metrics; logprob margins are not compared across backends.
@@ -465,6 +465,7 @@ The runs we do have already show useful patterns. Qwen2.5:7b performed best over
 - [x] Annotation protocol/template for human agreement.
 - [x] Official gated Meta HF exact-logit check completed (`meta-llama/Meta-Llama-3-8B-Instruct`, 4-bit on RTX 4060, `zero_shot`/`few_shot`) plus unsloth mirror comparison.
 - [x] Independent human inter-annotator agreement completed by 12 human annotators (Fleiss kappa 0.886; files in `annotation/` and `results/human/`; summaries `results/human_iaa_summary.csv`, `results/human_iaa_pairwise.csv`).
+- [x] Disagreement adjudication log created for all 37 disagreement items (`results/human_disagreement_adjudication.csv`).
 - [x] Original Meta-Llama-3-70B-Instruct run locally via AirLLM 4-bit (zero/few-shot + perturbation); CoT skipped due to AirLLM latency (documented).
 - [x] 4-page proposal open-weight model families covered (Llama 3 8B class, Mistral 7B, Qwen 2.5 7B, Mixtral 8x7B, GPT-OSS 20B, Llama 3.3/Meta 70B). GPT-4o/GPT-3.5 are outside the 4-page proposal model list (optional). Local original 70B CoT is still running (cache-resumable).
 - [ ] Final plagiarism/originality check before submission.
