@@ -30,7 +30,9 @@ The benchmark focuses on three inference types:
 The goal is to measure where models follow semantic rules reliably, where prompt strategies help, and where errors reveal world-knowledge or scope/presupposition failures.
 
 ### Related work (brief)
-The project is situated in the debate on whether LLMs capture linguistic knowledge/theory (Piantadosi, 2023; Fox & Katzir, 2024; Müller, 2025; Futrell & Mahowald, 2026; Suzuki & Sugawara, 2026). The benchmark design is motivated by Basmov, Goldberg, and Tsarfaty (2024), who show that simple linguistic inferences and plausibility controls expose blind spots not visible in standard NLI-style evaluations.
+The project is situated in the debate on whether LLMs capture linguistic knowledge/theory. Piantadosi (2023) argues that modern LMs learn meaningful linguistic structure, while Fox & Katzir (2024) and Müller (2025) argue that predictive success does not amount to a satisfying explanatory linguistic theory. Futrell & Mahowald (2026) and Suzuki & Sugawara (2026) summarize this broader debate.
+
+Empirically, Basmov, Goldberg, and Tsarfaty (2024) motivate this benchmark by showing that simple linguistic inferences and plausibility controls expose blind spots missed by standard NLI-style evaluations. Related course literature also studies neighboring phenomena: Kamath et al. (2024) test scope ambiguities, Lan et al. (2024) evaluate LLM behavior against poverty-of-the-stimulus arguments, and Kallini et al. (2025) probe possible versus impossible languages. This project focuses on the Basmov-style simple-inference setting (lexical entailment, presupposition, plausible non-entailment).
 
 ## 2. Research questions
 
@@ -204,6 +206,8 @@ The table below mixes local Ollama runs, cloud/API runs, and one local Hugging F
 
 ### Main results (primary metrics)
 
+*Table 1. Primary metrics by model and prompt strategy (accuracy, 95% bootstrap CI, macro-F1, balanced accuracy, and per-category accuracy).*
+
 | Model | Strategy | Accuracy | 95% CI | Macro-F1 | Bal. Acc | Lex Acc | Presup Acc | Plausible Non-Ent Acc |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | llama3:latest | zero_shot | 0.6778 | 0.6111-0.7444 | 0.6459 | 0.6778 | 0.7833 | 0.7167 | 0.5333 |
@@ -271,6 +275,8 @@ High false positive rates point to over-entailment. Llama3 and Mistral show that
 
 ### Uncontested accuracy (176 items; 4 contested removed)
 
+*Table 3. Accuracy after removing 4 contested items (176-item subset).*
+
 | Model | zero_shot | few_shot | cot |
 |---|---:|---:|---:|
 | meta-llama/Meta-Llama-3-70B-Instruct (AirLLM 4-bit local) | 88.64 | 95.45 | pending |
@@ -284,6 +290,8 @@ High false positive rates point to over-entailment. Llama3 and Mistral show that
 | openai/gpt-oss-20b (Groq) | 44.32 | 35.80 | 91.48 |
 
 ### Perturbation robustness (30 items)
+
+*Table 4. Synonym-replacement perturbation robustness (consistency and joint/original/perturbed accuracy).*
 
 | Model | Strategy | Consistency | Joint Acc. | Orig. Acc. | Perturbed Acc. |
 |---|---|---:|---:|---:|---:|
@@ -316,6 +324,8 @@ This is a small robustness check (30 pairs), so I would not draw strong conclusi
 
 ### Statistical significance (McNemar, paired exact test)
 
+*Table 5. Selected paired exact McNemar comparisons (key strategy and model contrasts).*
+
 Paired exact McNemar tests were used because each model answers the same 180 items. The table shows selected key comparisons; full results are in `results/significance_tests.csv`. Accuracy difference is `(b_only - a_only) / 180`; positive means B is better.
 
 | Type | A | B | A-only correct | B-only correct | Acc. diff (B-A) | p-value | Holm p (10 key tests) |
@@ -331,6 +341,29 @@ Paired exact McNemar tests were used because each model answers the same 180 ite
 | Model | mixtral:8x7b few_shot | qwen2.5:7b few_shot | 16 | 7 | -0.0500 | 0.0931 | 0.1862 |
 | Model | mistral:7b zero_shot | qwen2.5:7b zero_shot | 39 | 7 | -0.1778 | <0.0001 | <0.0010 |
 
+### Effect sizes (paired accuracy deltas with 95% bootstrap CI)
+
+*Table 6. Paired accuracy differences (B-A) with 95% bootstrap CI over the same 180 items. Positive values favor B.*
+
+| Type | A | B | Acc A | Acc B | Delta (B-A) | 95% CI |
+|---|---|---|---:|---:|---:|---:|
+| Strategy | llama3:latest zero_shot | llama3:latest few_shot | 0.6778 | 0.7722 | +0.0944 | [0.0389, 0.1556] |
+| Strategy | llama3:latest zero_shot | llama3:latest cot | 0.6778 | 0.5944 | -0.0833 | [-0.1500, -0.0167] |
+| Strategy | mistral:7b zero_shot | mistral:7b few_shot | 0.6889 | 0.7389 | +0.0500 | [0.0111, 0.0889] |
+| Strategy | mistral:7b zero_shot | mistral:7b cot | 0.6889 | 0.7611 | +0.0722 | [0.0333, 0.1167] |
+| Strategy | mixtral:8x7b zero_shot | mixtral:8x7b few_shot | 0.7778 | 0.8556 | +0.0778 | [0.0222, 0.1333] |
+| Strategy | qwen2.5:7b zero_shot | qwen2.5:7b few_shot | 0.8667 | 0.9056 | +0.0389 | [0.0111, 0.0722] |
+| Strategy | unsloth/llama-3-8b-Instruct-bnb-4bit zero_shot | unsloth/llama-3-8b-Instruct-bnb-4bit few_shot | 0.6500 | 0.8167 | +0.1667 | [0.1111, 0.2278] |
+| Strategy | meta-llama/Meta-Llama-3-8B-Instruct zero_shot | meta-llama/Meta-Llama-3-8B-Instruct few_shot | 0.6611 | 0.8222 | +0.1611 | [0.1000, 0.2222] |
+| Strategy | meta-llama/Meta-Llama-3-70B-Instruct zero_shot | meta-llama/Meta-Llama-3-70B-Instruct few_shot | 0.8889 | 0.9556 | +0.0667 | [0.0278, 0.1056] |
+| Strategy | @cf/meta/llama-3.3-70b-instruct-fp8-fast zero_shot | @cf/meta/llama-3.3-70b-instruct-fp8-fast few_shot | 0.9444 | 0.9667 | +0.0222 | [-0.0056, 0.0556] |
+| Strategy | openai/gpt-oss-20b zero_shot | openai/gpt-oss-20b cot | 0.4389 | 0.9056 | +0.4667 | [0.3943, 0.5389] |
+| Model | llama3:latest zero_shot | unsloth/llama-3-8b-Instruct-bnb-4bit zero_shot | 0.6778 | 0.6500 | -0.0278 | [-0.0667, 0.0056] |
+| Model | mistral:7b zero_shot | qwen2.5:7b zero_shot | 0.6889 | 0.8667 | +0.1778 | [0.1111, 0.2444] |
+| Model | mixtral:8x7b few_shot | qwen2.5:7b few_shot | 0.8556 | 0.9056 | +0.0500 | [0.0000, 0.1000] |
+| Model | qwen2.5:7b few_shot | @cf/meta/llama-3.3-70b-instruct-fp8-fast few_shot | 0.9056 | 0.9667 | +0.0611 | [0.0222, 0.1000] |
+| Model | meta-llama/Meta-Llama-3-8B-Instruct few_shot | meta-llama/Meta-Llama-3-70B-Instruct few_shot | 0.8222 | 0.9556 | +0.1333 | [0.0833, 0.1889] |
+
 **Interpretation note:** Raw p-values are from paired exact McNemar tests. Holm-adjusted p-values are shown for this pre-selected set of 10 key comparisons; after correction, the strongest effects remain clear (Llama3 few-shot gain, Mistral CoT gain, Unsloth few-shot gain, Qwen vs Mistral zero-shot), while some smaller effects become non-significant. Full uncorrected results are in `results/significance_tests.csv`.
 
 ### Error analysis (exploratory, heuristic)
@@ -343,7 +376,7 @@ The error labels in `results/error_attribution.csv` are **rule-based heuristics*
 - **Negation/presupposition/factivity errors** appeared across models, showing that logical scope and trigger handling are still difficult.
 - **Format errors** were rare, but Mixtral zero-shot had 12 format errors in the heuristic attribution and a 6.67% invalid rate overall; that should be checked manually.
 
-Full table: `results/error_attribution.csv`. Figures: `results/category_accuracy_comparison.png` and `results/fp_fn_rates.png`.
+Full table: `results/error_attribution.csv`. Figure 1 (`results/category_accuracy_comparison.png`) shows per-category accuracy by model/strategy; Figure 2 (`results/fp_fn_rates.png`) shows false-positive/false-negative rates.
 
 ## 8. Human Annotation Agreement
 
@@ -489,7 +522,20 @@ This step needs real human annotators and cannot be honestly automated.
 
 ## References
 
-- Basmov, V., Goldberg, Y., & Tsarfaty, R. (2024). Simple Linguistic Inferences of Large Language Models (LLMs): Blind Spots and Blinds. arXiv:2305.14785.
-- Fox, D., & Katzir, R. (2024). Large Language Models and theoretical linguistics. Theoretical Linguistics, 50(1-2), 71-76.
-- Futrell, R., & Mahowald, K. (2026). How linguistics learned to stop worrying and love the language models. Behavioral and Brain Sciences, 49, e198.
-- Piantadosi, S. T. (2023). Modern language models refute Chomsky's approach to language. Lingbuzz preprint 007180.
+Basmov, V., Goldberg, Y., & Tsarfaty, R. (2024). Simple Linguistic Inferences of Large Language Models (LLMs): Blind Spots and Blinders. *TACL / arXiv:2305.14785*.
+
+Fox, D., & Katzir, R. (2024). Large Language Models and theoretical linguistics. *Theoretical Linguistics*, 50(1-2), 71-76.
+
+Futrell, R., & Mahowald, K. (2026). How linguistics learned to stop worrying and love the language models. *Behavioral and Brain Sciences*, 49, e198.
+
+Kallini, J., Papadimitriou, I., Futrell, R., Mahowald, K., & Potts, C. (2025). Mission: Impossible Language Models. *arXiv:2401.06416 / course reading*.
+
+Kamath, S., Schuster, S., Vajjala, S., & Reddy, S. (2024). Scope Ambiguities in Large Language Models. *TACL*.
+
+Lan, N., Chemla, E., & Katzir, R. (2024). Large Language Models and the Argument from the Poverty of the Stimulus. *Linguistic Inquiry*, 57(2).
+
+Müller, S. (2025). LLMs and linguistic theory. *Course-listed discussion*.
+
+Piantadosi, S. T. (2023). Modern language models refute Chomsky's approach to language. *Lingbuzz preprint*.
+
+Suzuki, R., & Sugawara, Y. (2026). LLMs and linguistic theory survey. *Course-listed arXiv preprint*.
