@@ -34,7 +34,6 @@ llm_linguistic_inferences/
 │   └── test_pipeline.py              # Unit tests + benchmark integrity + regressions
 ├── DATA_CARD.md                      # Dataset documentation and contested-item review
 ├── REPORT.md                         # Detailed project report (draft)
-├── Project_Proposal_corrected.md     # Clean corrected proposal
 ├── pyproject.toml                    # Package metadata and optional extras
 └── requirements.txt                  # Convenience dependency list
 ```
