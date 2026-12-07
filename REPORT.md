@@ -2,17 +2,15 @@
 
 ## Executive summary
 
-**Abstract (short):** This project evaluates open-weight LLMs on a controlled 180-item linguistic inference benchmark (lexical entailment, presupposition, plausible non-entailment/strict event controls) plus 30 synonym-replacement perturbations. Using zero-shot, few-shot, and CoT prompting, we compare model families from 7B to 70B across local/API backends. Results show strong performance for larger 70B models and clear world-knowledge/presupposition failures for smaller models; prompt effects are model-dependent. Human validation (12 annotators, Fleiss kappa 0.886) supports the gold labels.
+**Abstract:** This project evaluates open-weight LLMs on a controlled 180-item linguistic inference benchmark (lexical entailment, presupposition, plausible non-entailment/strict event controls) plus 30 synonym-replacement perturbations. Using zero-shot, few-shot, and CoT prompting, we compare model families from 7B to 70B across local/API backends. Results show strong performance for larger 70B models and clear world-knowledge/presupposition failures for smaller models; prompt effects are model-dependent. Human validation (12 annotators, Fleiss kappa 0.886) supports the gold labels.
 
 - **Task**: Evaluate LLMs on three inference types — lexical entailment, presupposition, and plausible non-entailment — using a balanced 180-item benchmark (90 Yes/90 No) plus 30 synonym-replacement perturbation items.
 - **Runs completed**: 9 model configs across Ollama, Groq, Cloudflare, local HF, and local AirLLM. Best observed: `@cf/meta/llama-3.3-70b-instruct-fp8-fast` cloud fp8-fast (94–97% acc); strongest local 70B run: `meta-llama/Meta-Llama-3-70B-Instruct` via AirLLM 4-bit (89–96% on zero/few-shot); strongest small local: `qwen2.5:7b` (87–91%).
 - **Main finding**: Plausible non-entailment and presupposition are the hardest categories for weaker models (model-dependent); weaker models show high false-positive/over-entailment rates. Few-shot often helps; CoT effects are model-dependent.
 - **HF exact-logit check**: Completed on official gated `meta-llama/Meta-Llama-3-8B-Instruct` (4-bit bitsandbytes on RTX 4060, `zero_shot`/`few_shot`, exact `prob_yes/prob_no/logprob_margin`) and on ungated mirror `unsloth/llama-3-8b-Instruct-bnb-4bit` for comparison.
-- **Key gaps**: 70B local AirLLM CoT is still running (slow layer-streamed inference, cache-resumable); dataset is small/self-authored; 37/180 human-labeled items had any disagreement (adjudication log recommended). GPT-4o/GPT-3.5 are outside the 4-page proposal model list (optional).
+- **Key gaps**: 70B local AirLLM CoT is still running (slow layer-streamed inference, cache-resumable); dataset is small/self-authored; 37/180 human-labeled items had any disagreement (adjudication log recommended). GPT-4o/GPT-3.5 are optional extras (not run).
 
 ## 1. Project overview
-
-*This report was updated against the 4-page proposal ("Evaluating Large Language Models for Simple Linguistic Inference", Dec 6, 2026) and includes newly completed local 70B AirLLM zero/few-shot results.*
 
 This project looks at a simple question: when a large language model gives a fluent answer, does it actually understand the meaning behind the words? I focus on basic inference tasks where the answer should follow from the text, not from guesses or outside knowledge.
 
@@ -24,9 +22,7 @@ I worked with three kinds of linguistic inference:
 
 The main goal is to test where language models handle these cases well and where they still make mistakes.
 
-## 2. Research questions (aligned to the 4-page proposal, Dec 6, 2026)
-
-I aligned the report to the 4-page proposal's research questions:
+## 2. Research questions
 
 > **Main RQ:** To what extent can current LLMs correctly apply deterministic lexical and presupposition semantic rules and reject plausibly, but non-semantically entailed, expressions?
 
@@ -37,7 +33,7 @@ I aligned the report to the 4-page proposal's research questions:
 
 ## 3. Dataset
 
-I built a small benchmark with **180 items total** plus **30 synonym-replacement perturbation items** (210 total), matching the 4-page proposal. The data is balanced so the main comparison stays fair:
+I built a small benchmark with **180 items total** plus **30 synonym-replacement perturbation items** (210 total), . The data is balanced so the main comparison stays fair:
 
 | Category | Yes | No | Total |
 |---|---:|---:|---:|
@@ -48,7 +44,7 @@ I built a small benchmark with **180 items total** plus **30 synonym-replacement
 
 The 30 perturbation items (synonym/wording changes) test answer stability/consistency. Four contested items are marked in metadata for full-set vs. uncontested (176-item) analysis.
 
-Subtype note: `subtype` was aligned to the 4-page proposal taxonomy (lexical: hypernymy/hyponymy 20, downward-monotone negation 16, manner verbs/troponymy 12, intersective/privative adjectives 12; presupposition: change-of-state 16, factive/non-factive 20, iteratives/it-clefts 12, explicit suppression/conditional filtering 12; plausible/non-entailment: 30 plausibly non-entailed controls + 30 strictly entailed controls). The original finer-grained label is preserved in `subtype_detail` (metadata-only relabel; item content/IDs/labels unchanged so existing results remain valid).
+Subtype taxonomy (by `subtype`): lexical — hypernymy/hyponymy 20, downward-monotone negation 16, manner verbs/troponymy 12, intersective/privative adjectives 12; presupposition — change-of-state 16, factive/non-factive 20, iteratives/it-clefts 12, explicit suppression/conditional filtering 12; plausible/non-entailment — 30 plausibly non-entailed controls + 30 strictly entailed controls. The original finer-grained label is preserved in `subtype_detail` (metadata-only label; item content/IDs/labels unchanged so existing results remain valid).
 
 ### Dataset construction
 
@@ -84,7 +80,7 @@ The code supports three backends:
 - **Hugging Face** for local transformer models, with exact Yes/No token probabilities for direct prompts.
 - **OpenAI API** for OpenAI-compatible chat models.
 
-I ran real evaluations through Ollama on four models: `llama3:latest` (Llama 3 8B class), `mistral:7b` (Mistral 7B class), `mixtral:8x7b` (Mixtral 8x7B), and `qwen2.5:7b` (Qwen 2.5 7B, listed in the 4-page proposal). I also ran `openai/gpt-oss-20b` through Groq (GPT-OSS 20B, proposal model) and `@cf/meta/llama-3.3-70b-instruct-fp8-fast` through Cloudflare Workers AI. In addition, I ran a local `meta-llama/Meta-Llama-3-70B-Instruct` (original gated Meta weights, Llama 3.3 70B class) via AirLLM 4-bit layer-streamed inference on RTX 4060 8GB using pre-split shards on `D:\Model\shards` (zero/few-shot + 30-item perturbation complete; CoT resumed in background, cache-resumable). The Cloudflare model is an fp8-fast Llama 3.3 70B variant - close to the proposal target, but not the same runtime/quantization as this local AirLLM run.
+I ran real evaluations through Ollama on four models: `llama3:latest` (Llama 3 8B class), `mistral:7b` (Mistral 7B class), `mixtral:8x7b` (Mixtral 8x7B), and `qwen2.5:7b` (Qwen 2.5 7B). I also ran `openai/gpt-oss-20b` through Groq (GPT-OSS 20B) and `@cf/meta/llama-3.3-70b-instruct-fp8-fast` through Cloudflare Workers AI. In addition, I ran a local `meta-llama/Meta-Llama-3-70B-Instruct` (original gated Meta weights, Llama 3.3 70B class) via AirLLM 4-bit layer-streamed inference on RTX 4060 8GB using pre-split shards on `D:\Model\shards` (zero/few-shot + 30-item perturbation complete; CoT resumed in background, cache-resumable). The Cloudflare model is an fp8-fast Llama 3.3 70B variant - close to the proposal target, but not the same runtime/quantization as this local AirLLM run.
 
 The table below summarizes proposal coverage and run status.
 
@@ -103,7 +99,7 @@ The table below summarizes proposal coverage and run status.
 | Qwen 2.5 7B (proposal) | Completed | `qwen2.5:7b` (Ollama), 180x3 + 30 perturbations | Covered by local Ollama run. |
 | GPT-OSS 20B (proposal) | Completed | `openai/gpt-oss-20b` (Groq), 180x3 + 30 perturbations | Covered by Groq API run. |
 
-**Impact of blocked/substituted runs on conclusions:** Official gated `meta-llama/Meta-Llama-3-8B-Instruct` is now run (4-bit local HF on RTX 4060). The original Meta 70B is also run locally via AirLLM 4-bit for zero/few-shot + perturbation; CoT is running in background (cache-resumable) and is not yet complete. Remaining gap relative to the 4-page proposal's listed open-weight models is only the local original 70B CoT completion (and stricter model-tag pinning for Ollama tags). GPT-4o/GPT-3.5-family are outside the 4-page proposal model list (optional extras, not run). Conclusions about "current LLMs" remain limited to tested models/configurations.
+**Impact of blocked/substituted runs on conclusions:** Official gated `meta-llama/Meta-Llama-3-8B-Instruct` is now run (4-bit local HF on RTX 4060). The original Meta 70B is also run locally via AirLLM 4-bit for zero/few-shot + perturbation; CoT is running in background (cache-resumable) and is not yet complete. Remaining gap relative to the target open-weight model set is only local original 70B CoT completion (and stricter model-tag pinning for Ollama tags). GPT-4o/GPT-3.5-family are optional extras, not run. Conclusions about "current LLMs" remain limited to tested models/configurations.
 
 The numbers below come from saved result files.
 
@@ -225,12 +221,12 @@ The table below mixes local Ollama runs, cloud/API runs, and one local Hugging F
 | meta-llama/Meta-Llama-3-70B-Instruct (AirLLM 4-bit local, original) | zero_shot | 0.8889 | 0.8389-0.9278 | 0.8880 | 0.8889 | 0.8833 | 0.8667 | 0.9167 |
 | meta-llama/Meta-Llama-3-70B-Instruct (AirLLM 4-bit local, original) | few_shot | 0.9556 | 0.9278-0.9833 | 0.9555 | 0.9556 | 0.8833 | 0.9833 | 1.0000 |
 
-### What stands out (mapped to RQs)
+### What stands out
 
-- **RQ1 (rule application vs. world knowledge):** Stronger/larger models handle deterministic lexical and presupposition rules better, but smaller models still show world-knowledge/negation/presupposition failures. Presupposition is hardest for several small models (`llama3:latest` zero-shot 46.7%, `mistral:7b` zero-shot 43.3% presupposition accuracy).
-- **RQ2 (prompt influence):** Few-shot usually helped smaller models (`llama3:latest` +13.3 pts, `mistral:7b` +7.8 pts, `qwen2.5:7b` +3.9 pts) but slightly hurt `gpt-oss-20b` (-2.2 pts) and did not help `mixtral:8x7b`. CoT was mixed (helpful for `llama3:latest` and `mixtral:8x7b`, worse for `mistral:7b`). This does **not** support a blanket "CoT is better" claim.
-- **RQ3 (model size/architecture):** Larger 70B models performed best. Cloud Llama 3.3 70B fp8-fast reached 94.4/96.7/96.7% (zero/few/CoT). The local original Meta-Llama-3-70B-Instruct AirLLM 4-bit run reached 88.9/95.6% (zero/few-shot; CoT is still running in background for this local path). Mixtral 8x7B was below several smaller dense models in this setup.
-- **RQ4 (error patterns):** Errors concentrate in presupposition/negation and some plausible non-entailment traps. Invalid outputs were rare overall but non-zero for some runs (notably Mixtral 8x7B zero-shot had a 6.67% invalid rate; see error analysis/diagnostics).
+- **Rule application vs. world knowledge (RQ1):** Stronger/larger models handle deterministic lexical and presupposition rules better, but smaller models still show world-knowledge/negation/presupposition failures. Presupposition is hardest for several small models (`llama3:latest` zero-shot 46.7%, `mistral:7b` zero-shot 43.3% presupposition accuracy).
+- **Prompt influence (RQ2):** Few-shot usually helped smaller models (`llama3:latest` +13.3 pts, `mistral:7b` +7.8 pts, `qwen2.5:7b` +3.9 pts) but slightly hurt `gpt-oss-20b` (-2.2 pts) and did not help `mixtral:8x7b`. CoT was mixed (helpful for `llama3:latest` and `mixtral:8x7b`, worse for `mistral:7b`). This does **not** support a blanket "CoT is better" claim.
+- **Model size/architecture (RQ3):** Larger 70B models performed best. Cloud Llama 3.3 70B fp8-fast reached 94.4/96.7/96.7% (zero/few/CoT). The local original Meta-Llama-3-70B-Instruct AirLLM 4-bit run reached 88.9/95.6% (zero/few-shot; CoT is still running in background for this local path). Mixtral 8x7B was below several smaller dense models in this setup.
+- **Error patterns (RQ4):** Errors concentrate in presupposition/negation and some plausible non-entailment traps. Invalid outputs were rare overall but non-zero for some runs (notably Mixtral 8x7B zero-shot had a 6.67% invalid rate; see error analysis/diagnostics).
 
 ### Extra diagnostic results
 
@@ -455,7 +451,6 @@ The runs we do have already show useful patterns. Qwen2.5:7b performed best over
 
 ## 13. Submission checklist
 
-- [x] Clean 1-page proposal PDF/MD.
 - [x] Detailed plain-language report PDF/MD.
 - [x] Balanced benchmark (180) + perturbations (30) + data card.
 - [x] Reproducible code with tests (`13 passed`).
@@ -467,7 +462,7 @@ The runs we do have already show useful patterns. Qwen2.5:7b performed best over
 - [x] Independent human inter-annotator agreement completed by 12 human annotators (Fleiss kappa 0.886; files in `annotation/` and `results/human/`; summaries `results/human_iaa_summary.csv`, `results/human_iaa_pairwise.csv`).
 - [x] Disagreement adjudication log created for all 37 disagreement items (`results/human_disagreement_adjudication.csv`).
 - [x] Original Meta-Llama-3-70B-Instruct run locally via AirLLM 4-bit (zero/few-shot + perturbation); CoT skipped due to AirLLM latency (documented).
-- [x] 4-page proposal open-weight model families covered (Llama 3 8B class, Mistral 7B, Qwen 2.5 7B, Mixtral 8x7B, GPT-OSS 20B, Llama 3.3/Meta 70B). GPT-4o/GPT-3.5 are outside the 4-page proposal model list (optional). Local original 70B CoT is still running (cache-resumable).
+- [x] Target open-weight model families covered (Llama 3 8B class, Mistral 7B, Qwen 2.5 7B, Mixtral 8x7B, GPT-OSS 20B, Llama 3.3/Meta 70B). GPT-4o/GPT-3.5 are optional extras (not run). Local original 70B CoT is still running (cache-resumable).
 - [ ] Final plagiarism/originality check before submission.
 
 ## Appendix A: Human annotation package
