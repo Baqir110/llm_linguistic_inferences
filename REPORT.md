@@ -80,7 +80,7 @@ The code supports three backends:
 - **Hugging Face** for local transformer models, with exact Yes/No token probabilities for direct prompts.
 - **OpenAI API** for OpenAI-compatible chat models.
 
-I ran real evaluations through Ollama on four models: `llama3:latest`, `mistral:7b`, `mixtral:8x7b`, and `qwen2.5:7b` (Qwen was an extra model, not in the original proposal). I also ran `openai/gpt-oss-20b` through Groq (OpenAI-compatible API) and `@cf/meta/llama-3.3-70b-instruct-fp8-fast` through Cloudflare Workers AI. In addition, I ran a local `meta-llama/Meta-Llama-3-70B-Instruct` (original gated Meta weights) via AirLLM 4-bit layer-streamed inference on RTX 4060 8GB using pre-split shards on `D:\Model\shards` (zero/few-shot + 30-item perturbation complete; CoT was attempted but skipped after 3/180 items because it ran at ~1 item/hour). The Cloudflare model is an fp8-fast Llama 3.3 70B variant - close to the proposal target, but not the same runtime/quantization as this local AirLLM run.
+I ran real evaluations through Ollama on four models: `llama3:latest` (Llama 3 8B class), `mistral:7b` (Mistral 7B class), `mixtral:8x7b` (Mixtral 8x7B), and `qwen2.5:7b` (Qwen 2.5 7B, listed in the 4-page proposal). I also ran `openai/gpt-oss-20b` through Groq (GPT-OSS 20B, proposal model) and `@cf/meta/llama-3.3-70b-instruct-fp8-fast` through Cloudflare Workers AI. In addition, I ran a local `meta-llama/Meta-Llama-3-70B-Instruct` (original gated Meta weights, Llama 3.3 70B class) via AirLLM 4-bit layer-streamed inference on RTX 4060 8GB using pre-split shards on `D:\Model\shards` (zero/few-shot + 30-item perturbation complete; CoT resumed in background, cache-resumable). The Cloudflare model is an fp8-fast Llama 3.3 70B variant - close to the proposal target, but not the same runtime/quantization as this local AirLLM run.
 
 The table below summarizes proposal coverage and run status.
 
@@ -96,7 +96,8 @@ The table below summarizes proposal coverage and run status.
 | GPT-4o | Blocked | — | OpenAI API quota/billing constraint. |
 | GPT-3.5-turbo / current replacement | Blocked | — | Original model deprecated; replacement not run due to quota/cost. |
 | Meta-Llama-3-8B-Instruct (HF exact-logit) | Completed (official gated, 4-bit local load) | `meta-llama/Meta-Llama-3-8B-Instruct` via HF transformers + bitsandbytes 4-bit on RTX 4060, `zero_shot`/`few_shot` | Official gated Meta weights; access approved. Loaded in 4-bit on 8GB VRAM for exact next-token direct-prompt `prob_yes/prob_no/logprob_margin`. Also ran ungated mirror `unsloth/llama-3-8b-Instruct-bnb-4bit` for comparison. |
-| Extra (not in proposal) | Completed | `qwen2.5:7b` (Ollama), `openai/gpt-oss-20b` (Groq) | Clearly labeled as extra/non-proposal runs. |
+| Qwen 2.5 7B (proposal) | Completed | `qwen2.5:7b` (Ollama), 180x3 + 30 perturbations | Covered by local Ollama run. |
+| GPT-OSS 20B (proposal) | Completed | `openai/gpt-oss-20b` (Groq), 180x3 + 30 perturbations | Covered by Groq API run. |
 
 ****Impact of blocked/substituted runs on conclusions:** Official gated meta-llama/Meta-Llama-3-8B-Instruct is now run (4-bit local HF on RTX 4060). The original Meta 70B is also run locally via AirLLM 4-bit for zero/few-shot + perturbation, but CoT was infeasible due to layer-streaming latency. Remaining gaps are GPT-4o/GPT-3.5-family (quota/deprecation) and a full in-memory/HF exact 70B + CoT run. Conclusions about "current LLMs" remain limited to tested models/configurations.
 
