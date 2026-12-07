@@ -1,8 +1,15 @@
-# LLMs and Linguistic Inferences
+# Evaluating Large Language Models on Simple Linguistic Inferences
+
+**Course:** GdI-Proj-B/M: LLMs and Linguistic Theory (WS 2026/27)  
+**Student:** Muhammad Baqir (Matriculation No. 2184791)  
+**Supervisor:** Dr. Luke Burke, University of Bamberg  
+**Submission date:** December 2026
+
+## Abstract
+
+This project evaluates open-weight large language models (LLMs) on a controlled 180-item benchmark of simple linguistic inferences: lexical entailment/monotonicity, presupposition projection/filtering, and plausible non-entailment versus strictly entailed event relations, plus 30 synonym-replacement perturbations. Models from 7B to 70B are tested under zero-shot, few-shot, and chain-of-thought prompting across local and API backends. Larger 70B models perform best (up to 96.7% accuracy), while smaller models show higher false-positive and presupposition/negation errors. Few-shot prompting often improves performance, but CoT effects are model-dependent. Human validation by 12 independent annotators shows strong agreement with the gold labels (Fleiss' kappa = 0.886; majority-vs-gold = 97.22%). Results are reported as controlled benchmark evidence, with explicit limitations for backend comparability, dataset size, and incomplete local 70B CoT.
 
 ## Executive summary
-
-**Abstract:** This project evaluates open-weight LLMs on a controlled 180-item linguistic inference benchmark (lexical entailment, presupposition, plausible non-entailment/strict event controls) plus 30 synonym-replacement perturbations. Using zero-shot, few-shot, and CoT prompting, we compare model families from 7B to 70B across local/API backends. Results show strong performance for larger 70B models and clear world-knowledge/presupposition failures for smaller models; prompt effects are model-dependent. Human validation (12 annotators, Fleiss kappa 0.886) supports the gold labels.
 
 - **Task**: Evaluate LLMs on three inference types — lexical entailment, presupposition, and plausible non-entailment — using a balanced 180-item benchmark (90 Yes/90 No) plus 30 synonym-replacement perturbation items.
 - **Runs completed**: 9 model configs across Ollama, Groq, Cloudflare, local HF, and local AirLLM. Best observed: `@cf/meta/llama-3.3-70b-instruct-fp8-fast` cloud fp8-fast (94–97% acc); strongest local 70B run: `meta-llama/Meta-Llama-3-70B-Instruct` via AirLLM 4-bit (89–96% on zero/few-shot); strongest small local: `qwen2.5:7b` (87–91%).
@@ -10,17 +17,20 @@
 - **HF exact-logit check**: Completed on official gated `meta-llama/Meta-Llama-3-8B-Instruct` (4-bit bitsandbytes on RTX 4060, `zero_shot`/`few_shot`, exact `prob_yes/prob_no/logprob_margin`) and on ungated mirror `unsloth/llama-3-8b-Instruct-bnb-4bit` for comparison.
 - **Key gaps**: 70B local AirLLM CoT is still running (slow layer-streamed inference, cache-resumable); dataset is small/self-authored; 37/180 human-labeled items had any disagreement (adjudication log recommended). GPT-4o/GPT-3.5 are optional extras (not run).
 
-## 1. Project overview
+## 1. Introduction
 
-This project looks at a simple question: when a large language model gives a fluent answer, does it actually understand the meaning behind the words? I focus on basic inference tasks where the answer should follow from the text, not from guesses or outside knowledge.
+Large language models produce fluent text, but fluency does not by itself show that a model applies semantic rules. This project tests whether current open-weight LLMs can make simple linguistic inferences where the answer should follow from meaning, scope, and presupposition structure rather than world knowledge or plausibility.
 
-I worked with three kinds of linguistic inference:
+The benchmark focuses on three inference types:
 
 - **Lexical entailment**: if the premise is true, the hypothesis must also be true. Example: “The customer bought a sedan” entails “The customer bought a car.”
 - **Presupposition**: some words or structures assume something in the background. Example: “Mia stopped smoking” assumes that Mia used to smoke.
 - **Plausible non-entailment**: the hypothesis may sound likely, but it does not logically follow. Example: “The restaurant was crowded on Friday night” does not guarantee “The waiters were stressed.”
 
-The main goal is to test where language models handle these cases well and where they still make mistakes.
+The goal is to measure where models follow semantic rules reliably, where prompt strategies help, and where errors reveal world-knowledge or scope/presupposition failures.
+
+### Related work (brief)
+The project is situated in the debate on whether LLMs capture linguistic knowledge/theory (Piantadosi, 2023; Fox & Katzir, 2024; Müller, 2025; Futrell & Mahowald, 2026; Suzuki & Sugawara, 2026). The benchmark design is motivated by Basmov, Goldberg, and Tsarfaty (2024), who show that simple linguistic inferences and plausibility controls expose blind spots not visible in standard NLI-style evaluations.
 
 ## 2. Research questions
 
@@ -70,7 +80,7 @@ I tried to make the dataset clean and defensible:
 | INF-080 | Presupposition | Mia stopped smoking. | Mia used to smoke. | Yes |
 | INF-145 | Plausible non-entailment | The restaurant was crowded on Friday night. | The waiters were stressed. | No |
 
-## 4. Method
+## 4. Method and Experimental Setup
 
 ### Models and backends
 
@@ -80,7 +90,7 @@ The code supports three backends:
 - **Hugging Face** for local transformer models, with exact Yes/No token probabilities for direct prompts.
 - **OpenAI API** for OpenAI-compatible chat models.
 
-I ran real evaluations through Ollama on four models: `llama3:latest` (Llama 3 8B class), `mistral:7b` (Mistral 7B class), `mixtral:8x7b` (Mixtral 8x7B), and `qwen2.5:7b` (Qwen 2.5 7B). I also ran `openai/gpt-oss-20b` through Groq (GPT-OSS 20B) and `@cf/meta/llama-3.3-70b-instruct-fp8-fast` through Cloudflare Workers AI. In addition, I ran a local `meta-llama/Meta-Llama-3-70B-Instruct` (original gated Meta weights, Llama 3.3 70B class) via AirLLM 4-bit layer-streamed inference on RTX 4060 8GB using pre-split shards on `D:\Model\shards` (zero/few-shot + 30-item perturbation complete; CoT resumed in background, cache-resumable). The Cloudflare model is an fp8-fast Llama 3.3 70B variant - close to the proposal target, but not the same runtime/quantization as this local AirLLM run.
+Real evaluations were run through Ollama on four models: `llama3:latest` (Llama 3 8B class), `mistral:7b` (Mistral 7B class), `mixtral:8x7b` (Mixtral 8x7B), and `qwen2.5:7b` (Qwen 2.5 7B). I also ran `openai/gpt-oss-20b` through Groq (GPT-OSS 20B) and `@cf/meta/llama-3.3-70b-instruct-fp8-fast` through Cloudflare Workers AI. In addition, a local `meta-llama/Meta-Llama-3-70B-Instruct` run was performed (original gated Meta weights, Llama 3.3 70B class) via AirLLM 4-bit layer-streamed inference on RTX 4060 8GB using pre-split shards on `D:\Model\shards` (zero/few-shot + 30-item perturbation complete; CoT resumed in background, cache-resumable). The Cloudflare model is an fp8-fast Llama 3.3 70B variant - close to the proposal target, but not the same runtime/quantization as this local AirLLM run.
 
 The table below summarizes proposal coverage and run status.
 
@@ -105,13 +115,13 @@ The numbers below come from saved result files.
 
 ### Prompt styles
 
-I used three prompt styles:
+Three prompt styles were used:
 
 1. **Zero-shot**: the model gets the task and the sentence pair.
 2. **Few-shot**: the model gets a few labeled examples before the new pair.
 3. **Chain-of-thought**: the model is asked to think step by step, then give a final Yes/No answer.
 
-All prompts share the same task definition. I also fixed the random seed to `1` where the backend supports it.
+All prompts share the same task definition. Decoding is deterministic (temperature 0.0), and backend-specific random seeds are fixed where supported.
 
 ### How answers are scored
 
@@ -176,7 +186,7 @@ These are useful, but they need more caution:
 - Perturbation consistency
 - Logprob margin (only where the backend supports it)
 
-## 6. What was fixed or improved
+## 6. Implementation and Quality Checks
 
 Before running real model tests, I cleaned up the code and data. The main fixes were:
 
@@ -188,7 +198,7 @@ Before running real model tests, I cleaned up the code and data. The main fixes 
 
 I also ran the test suite after these changes. Result: **13 passed**.
 
-## 7. Real model results
+## 7. Results
 
 The table below mixes local Ollama runs, cloud/API runs, and one local Hugging Face exact-logit mirror. These are real saved results, not estimates. The HF row uses `unsloth/llama-3-8b-Instruct-bnb-4bit`, a 4-bit quantized ungated mirror of Meta-Llama-3-8B-Instruct, run locally on an RTX 4060 for exact next-token log-probability extraction while official gated Meta access was pending.
 
@@ -306,7 +316,7 @@ This is a small robustness check (30 pairs), so I would not draw strong conclusi
 
 ### Statistical significance (McNemar, paired exact test)
 
-I used paired exact McNemar tests because each model answers the same 180 items. The table shows selected key comparisons; full results are in `results/significance_tests.csv`. Accuracy difference is `(b_only - a_only) / 180`; positive means B is better.
+Paired exact McNemar tests were used because each model answers the same 180 items. The table shows selected key comparisons; full results are in `results/significance_tests.csv`. Accuracy difference is `(b_only - a_only) / 180`; positive means B is better.
 
 | Type | A | B | A-only correct | B-only correct | Acc. diff (B-A) | p-value | Holm p (10 key tests) |
 |---|---|---|---:|---:|---:|---:|---:|
@@ -325,9 +335,9 @@ I used paired exact McNemar tests because each model answers the same 180 items.
 
 ### Error analysis (exploratory, heuristic)
 
-The error labels in `results/error_attribution.csv` are **rule-based heuristics**, not human-validated causal diagnoses. I treat them as exploratory.
+The error labels in `results/error_attribution.csv` are **rule-based heuristics**, not human-validated causal diagnoses. They are treated as exploratory.
 
-**Internal spot-audit (agent-assisted, 60-item stratified sample):** I sampled 60 errors across models/categories/strategies from `results/all_predictions.csv` and reviewed whether the heuristic `error_type` was plausible. **52/60** were clear matches; **8/60** were borderline but related (mostly scope/filter/presupposition cases mapped to the nearest available heuristic label, e.g. conditional/disjunctive filter or suppositional cases). No clearly wrong labels were found in this sample. This supports using the heuristic labels as rough diagnostic signals, but it is **not** an independent external human audit.
+**Internal spot-audit (agent-assisted, 60-item stratified sample):** A stratified sample of 60 errors across models/categories/strategies from `results/all_predictions.csv` was reviewed for plausibility of the heuristic `error_type`. **52/60** were clear matches; **8/60** were borderline but related (mostly scope/filter/presupposition cases mapped to the nearest available heuristic label, e.g. conditional/disjunctive filter or suppositional cases). No clearly wrong labels were found in this sample. This supports using the heuristic labels as rough diagnostic signals, but it is **not** an independent external human audit.
 
 - **World-knowledge over-entailment** was the most common error for weaker models, especially Llama3 and Mistral. That matches the high false positive rates.
 - **Negation/presupposition/factivity errors** appeared across models, showing that logical scope and trigger handling are still difficult.
@@ -335,7 +345,7 @@ The error labels in `results/error_attribution.csv` are **rule-based heuristics*
 
 Full table: `results/error_attribution.csv`. Figures: `results/category_accuracy_comparison.png` and `results/fp_fn_rates.png`.
 
-## 7b. Human annotation agreement (real annotators)
+## 8. Human Annotation Agreement
 
 Twelve human annotators independently labeled all 180 main items (blind template, no gold labels/model outputs). Files are in `annotation/` and `results/human/` (`annotator_*.xlsx`). Merged labels: `results/human_annotations_merged.csv`.
 
@@ -373,7 +383,7 @@ Per-annotator vs gold (all 180 items):
 
 **Disagreements/adjudication:** 37/180 items had any disagreement across annotators. Majority vote agrees with gold on 97.22% of items. A full adjudication log is provided in `results/human_disagreement_adjudication.csv` (all 37 items). Resolution: 32 keep gold (majority agrees), 1 keep gold but contested (`INF-076`, already flagged contested), 4 keep gold despite majority-vs-gold mismatch with linguistic rationale noted (`INF-062`, `INF-063`, `INF-083`, `INF-132`). No gold labels were silently changed; all decisions are documented.
 
-## 8. Limitations and how to address them
+## 9. Limitations and Future Work
 
 | Limitation | Why it matters | How to address it |
 |---|---|---|
@@ -384,7 +394,7 @@ Per-annotator vs gold (all 180 items):
 | Small dataset | 180 items is good for a class project, but not enough for big claims. | Add more items, more categories, and more annotators. Test on other benchmarks too. Be careful with claims in the final report. |
 | Theory-dependent labels | Some cases depend on linguistic theory, not just simple right/wrong. | Keep contested labels visible, report both all-items and no-contested results, and explain the theory issue in the report. |
 
-## 9. Reproducibility
+## 10. Reproducibility
 
 I tried to make the project easy to rerun. The repo includes:
 
@@ -405,7 +415,7 @@ python -m src.evaluate --backend ollama --model llama3:8b
 python -m src.analyze
 ```
 
-## 10. Limits and threats to validity
+## 11. Threats to Validity
 
 I want to be clear about what this report does and does not cover. I ran real tests for four local Ollama models (`llama3:latest`, `mistral:7b`, `mixtral:8x7b`, `qwen2.5:7b`), one Groq API model (`openai/gpt-oss-20b`), one Cloudflare Workers AI model (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`, an fp8-fast Llama 3.3 70B variant), local HF exact-logit runs for official gated `meta-llama/Meta-Llama-3-8B-Instruct` (4-bit on RTX 4060) and the ungated mirror `unsloth/llama-3-8b-Instruct-bnb-4bit` (`zero_shot`/`few_shot`), and a local original `meta-llama/Meta-Llama-3-70B-Instruct` AirLLM 4-bit run (`zero_shot`/`few_shot` + perturbation; CoT infeasible). The code and data checks pass.
 
@@ -423,7 +433,13 @@ What is still missing externally: OpenAI GPT proposal models (quota/deprecation)
 
 The local AirLLM 70B run used the original gated `meta-llama/Meta-Llama-3-70B-Instruct` weights with 4-bit layer streaming (`compression=4bit`, shards in `D:\Model\shards`, HF cache on `D:\Model\hf_cache`). It completed zero-shot and few-shot (180 items each) plus the 30-item perturbation set. CoT was attempted earlier and stopped after 3/180 items because generation was ~1 item/hour on this setup; a resumed CoT-only AirLLM run is now in progress (cache-resumable). Until it finishes, CoT for this local 70B path is reported as pending/incomplete. The zero/few-shot results (88.9% / 95.6%) are strong and close to the Cloudflare fp8-fast 70B substitute, but the runs are not directly identical (different backend/runtime/quantization path).
 
-## 11. Professor-style Q&A (anticipated)
+## 12. Discussion and Conclusion
+
+The main value of this project is simple: it gives a clear, inspectable way to test whether language models handle meaning, not just fluent text. The benchmark is small, but it is balanced and easy to audit. The code now has better tests, caching, run manifests, and clearer metric reporting.
+
+The runs we do have already show useful patterns. Qwen2.5:7b performed best overall among the smaller local models, Mixtral was strong in few-shot, and Llama3/Mistral over-accepted plausible statements far too often. With more model coverage and human label checks, this setup can support a stronger and more trustworthy comparison.
+
+## Appendix C. Anticipated Questions and Answers
 
 **Q1. Is the dataset just plausibility/common sense?**  
 No. It is split into lexical entailment/monotonicity, presupposition projection/filtering, and plausible non-entailment vs. strictly entailed events. The plausible category intentionally contains both non-entailed (No) and strictly entailed (Yes) controls so models cannot win by always rejecting plausible text.
@@ -443,13 +459,8 @@ Small self-authored dataset (180 items) and incomplete local 70B CoT. The result
 **Q6. Why include Cloudflare/AirLLM 70B if not identical?**  
 Because exact local full-precision 70B inference was not feasible on 8GB VRAM. Both runs are included as explicitly labeled substitutes/variants, with manifests and limitations.
 
-## 12. Final thoughts
 
-The main value of this project is simple: it gives a clear, inspectable way to test whether language models handle meaning, not just fluent text. The benchmark is small, but it is balanced and easy to audit. The code now has better tests, caching, run manifests, and clearer metric reporting.
-
-The runs we do have already show useful patterns. Qwen2.5:7b performed best overall among the smaller local models, Mixtral was strong in few-shot, and Llama3/Mistral over-accepted plausible statements far too often. With more model coverage and human label checks, this setup can support a stronger and more trustworthy comparison.
-
-## 13. Submission checklist
+## Appendix B. Submission Checklist
 
 - [x] Detailed plain-language report PDF/MD.
 - [x] Balanced benchmark (180) + perturbations (30) + data card.
@@ -465,7 +476,7 @@ The runs we do have already show useful patterns. Qwen2.5:7b performed best over
 - [x] Target open-weight model families covered (Llama 3 8B class, Mistral 7B, Qwen 2.5 7B, Mixtral 8x7B, GPT-OSS 20B, Llama 3.3/Meta 70B). GPT-4o/GPT-3.5 are optional extras (not run). Local original 70B CoT is still running (cache-resumable).
 - [ ] Final plagiarism/originality check before submission.
 
-## Appendix A: Human annotation package
+## Appendix A. Human Annotation Package
 
 Prepared files for independent agreement study:
 
