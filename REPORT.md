@@ -46,7 +46,7 @@ I built a small benchmark with **180 items total** plus **30 synonym-replacement
 
 The 30 perturbation items (synonym/wording changes) test answer stability/consistency. Four contested items are marked in metadata for full-set vs. uncontested (176-item) analysis.
 
-Subtype note: the dataset covers the proposal phenomena (hypernymy/hyponymy, downward-monotone negation, manner verbs/troponymy, intersective/privative modifiers, factive/non-factive/change-of-state/iterative/cleft presuppositions, conditional/explicit suppression, plausible-vs-strict event inferences). Internal subtype labels are finer-grained than the proposal's illustrative subgroup counts; category/label balance is preserved.
+Subtype note: `subtype` was aligned to the 4-page proposal taxonomy (lexical: hypernymy/hyponymy 20, downward-monotone negation 16, manner verbs/troponymy 12, intersective/privative adjectives 12; presupposition: change-of-state 16, factive/non-factive 20, iteratives/it-clefts 12, explicit suppression/conditional filtering 12; plausible/non-entailment: 30 plausibly non-entailed controls + 30 strictly entailed controls). The original finer-grained label is preserved in `subtype_detail` (metadata-only relabel; item content/IDs/labels unchanged so existing results remain valid).
 
 ### Dataset construction
 
