@@ -1,0 +1,4 @@
+comparison,n,agreement,cohen_kappa
+annotator_human vs annotator_human-v2,180,0.9888888888888889,0.9777695442756577
+annotator_human vs gold,180,0.9833333333333333,0.9666666666666667
+annotator_human-v2 vs gold,180,0.9722222222222222,0.9444444444444444

@@ -6,7 +6,7 @@
 - **Runs completed**: 9 model configs across Ollama, Groq, Cloudflare, local HF, and local AirLLM. Best observed: `@cf/meta/llama-3.3-70b-instruct-fp8-fast` cloud fp8-fast (94–97% acc); strongest local 70B run: `meta-llama/Meta-Llama-3-70B-Instruct` via AirLLM 4-bit (89–96% on zero/few-shot); strongest small local: `qwen2.5:7b` (87–91%).
 - **Main finding**: Plausible non-entailment is the hardest category; weaker models show high false-positive/over-entailment rates. Few-shot often helps; CoT effects are model-dependent.
 - **HF exact-logit check**: Completed on official gated `meta-llama/Meta-Llama-3-8B-Instruct` (4-bit bitsandbytes on RTX 4060, `zero_shot`/`few_shot`, exact `prob_yes/prob_no/logprob_margin`) and on ungated mirror `unsloth/llama-3-8b-Instruct-bnb-4bit` for comparison.
-- **Key gaps**: No independent human inter-annotator agreement; OpenAI GPT proposal models not run; 70B CoT was infeasible on local AirLLM (layer-streamed, ~1 item/hour) so 70B is reported for zero/few-shot + perturbation only; dataset small and partly theory-dependent. Results should be read as class-project evidence, not general certification.
+- **Key gaps**: 70B local AirLLM CoT is still running (slow layer-streamed inference); OpenAI GPT proposal models not run; dataset small and partly theory-dependent. Human IAA was completed by 2 annotators (high agreement), but still a small validation sample.
 
 ## 1. Project overview
 
@@ -337,6 +337,22 @@ The error labels in `results/error_attribution.csv` are **rule-based heuristics*
 
 Full table: `results/error_attribution.csv`. Figures: `results/category_accuracy_comparison.png` and `results/fp_fn_rates.png`.
 
+## 7b. Human annotation agreement (real annotators)
+
+Two human annotators independently labeled all 180 main items (blind template, no gold labels/model outputs). Files: `annotation/annotator_human.xlsx`, `annotation/annotator_human-v2.xlsx` (copies in `results/human/`).
+
+| Comparison | n | Agreement | Cohen's kappa |
+|---|---:|---:|---:|
+| annotator_human vs annotator_human-v2 | 180 | 0.9889 | 0.9778 |
+| annotator_human vs gold | 180 | 0.9833 | 0.9667 |
+| annotator_human-v2 vs gold | 180 | 0.9722 | 0.9444 |
+
+Disagreements (2 total, both presupposition, gold=`Yes`, annotator_human=`Yes`, annotator_human-v2=`No`):
+- `INF-063` (presupposition): "Did John stop smoking last year?" -> "John used to smoke."
+- `INF-083` (presupposition): "She criticized him for lying." -> "He lied."
+
+This is strong agreement, but it is still a small-sample human check (2 annotators, 180 items) and should be interpreted as validation support, not exhaustive proof.
+
 ## 8. Limitations and how to address them
 
 | Limitation | Why it matters | How to address it |
@@ -381,7 +397,7 @@ I want to be clear about what this report does and does not cover. I ran real te
 - **Statistical scope**: Multiple comparisons increase false-positive risk; Holm correction is reported for key pre-selected tests, but the study is still exploratory.
 - **Error attribution**: Heuristic labels were spot-audited (60 items, agent-assisted), not independently human-validated.
 
-What is still missing externally: OpenAI GPT proposal models (quota/deprecation), 70B CoT on a feasible runtime, and independent human agreement scores. These gaps should be closed before treating the results as strong evidence beyond this class project.
+What is still missing externally: OpenAI GPT proposal models (quota/deprecation) and a completed 70B CoT on a feasible runtime. Human IAA was completed (2 annotators, kappa 0.978, 2 disagreements) and should still be interpreted as limited validation.
 
 ### AirLLM 70B local run (new)
 
@@ -404,7 +420,7 @@ The runs we do have already show useful patterns. Qwen2.5:7b performed best over
 - [x] Significance tests (McNemar, key Holm-corrected comparisons) and exploratory error attribution (heuristic, 60-item agent-assisted spot-audit).
 - [x] Annotation protocol/template for human agreement.
 - [x] Official gated Meta HF exact-logit check completed (`meta-llama/Meta-Llama-3-8B-Instruct`, 4-bit on RTX 4060, `zero_shot`/`few_shot`) plus unsloth mirror comparison.
-- [ ] Independent human inter-annotator agreement (kappa) completed by real annotators.
+- [x] Independent human inter-annotator agreement (kappa) completed by 2 human annotators (`annotation/annotator_human.xlsx`, `annotation/annotator_human-v2.xlsx`; summary `results/human_iaa_summary.csv`).
 - [x] Original Meta-Llama-3-70B-Instruct run locally via AirLLM 4-bit (zero/few-shot + perturbation); CoT skipped due to AirLLM latency (documented).
 - [ ] Remaining proposal models run (GPT-4o/GPT-3.5-family) or explicitly justified; 70B CoT/full in-memory HF run still pending.
 - [ ] Final plagiarism/originality check before submission.
