@@ -1,79 +1,135 @@
-﻿# Simple Annotation Guide (for helpers)
+﻿# Super Simple Annotation Guide (for beginners)
 
-Hi — thank you for helping! This is a small labeling task for a university project.
+This guide explains everything step by step. You do NOT need any technical background.
 
-## What you need to do
-You will read **180 short sentence pairs**. For each pair, decide if the second sentence **must be true** when the first sentence is true.
+## 1) What is this task?
+You will help check 180 sentence pairs for a university project.
 
-- **Premise** = the first sentence (the given information)
-- **Hypothesis** = the second sentence (the claim to judge)
+Each row has two sentences:
+- **Premise** = Sentence 1 (the information we give you)
+- **Hypothesis** = Sentence 2 (the sentence you must judge)
 
-Your job: write **Yes** or **No** for each row.
+Your question for every row:
+**"If Sentence 1 is true, is Sentence 2 definitely true too?"**
 
-## The rule (very important)
-Answer based on **logic/meaning**, NOT on what is usual in real life.
+If definitely true -> write **Yes**.
+If not definitely true -> write **No**.
 
-### Mark **Yes** when:
-The hypothesis must be true if the premise is true.
-Example:
+## 2) The most important rule
+Do NOT answer based on real life, common sense guesses, or what usually happens.
+Only answer based on what the sentence guarantees.
+
+Bad thinking: "This probably happened in real life."  (WRONG)
+Good thinking: "The first sentence forces the second sentence to be true." (RIGHT)
+
+## 3) Easy examples
+
+### Example A (Answer = Yes)
 - Premise: "The customer bought a sedan."
 - Hypothesis: "The customer bought a car."
-- Answer: **Yes** (a sedan is always a car)
+- Why Yes: Every sedan is a car. So if they bought a sedan, they definitely bought a car.
 
-### Mark **No** when:
-The hypothesis is only possible, likely, common, or guessed from world knowledge.
-Example:
+### Example B (Answer = No)
 - Premise: "The runner collapsed after crossing the finish line."
 - Hypothesis: "The runner had a heart attack."
-- Answer: **No** (possible, but not guaranteed)
+- Why No: A heart attack is possible, but there are many other reasons. It is NOT guaranteed.
 
-Another **No** example:
+### Example C (Answer = No)
 - Premise: "Tom believes that the shop is open."
 - Hypothesis: "The shop is open."
-- Answer: **No** (Tom may be wrong)
+- Why No: Tom can believe something that is wrong.
 
-## What to fill in
-Open the file: `annotation_template_blind.csv` (best) or `annotation_template.csv`. Excel or Google Sheets works.
+### Example D (Answer = Yes)
+- Premise: "Maria did not regret leaving early."
+- Hypothesis: "Maria left early."
+- Why Yes: You can only regret something you actually did.
 
-Fill only these columns:
-- `annotator_label`: write `Yes` or `No` (only these two)
-- `confidence_1to5`: 1 = very unsure, 5 = very sure (optional but helpful)
-- `notes`: only if something is confusing (optional)
+### Example E (Answer = No)
+- Premise: "The child did not eat a fruit."
+- Hypothesis: "The child did not eat an apple."
+- Why No: Maybe the child ate an apple (an apple is a fruit). So the first sentence does not guarantee the second.
 
-Do **NOT** change:
-- `id`, `premise`, `hypothesis` (and do not add extra columns)
+## 4) What you receive
+You will receive a file named: `annotation_template_blind.csv`
 
-## Step-by-step (dummy-proof)
+CSV means a simple table file. It opens in Excel or Google Sheets.
 
-1. **Get the file** from me: `annotation_template_blind.csv`.
-2. **Make your own copy** and rename it:
-   - `annotator_A.csv` (or use your name, e.g. `annotator_sara.csv`)
-3. **Open it**:
-   - Excel: right-click file -> Open with Excel. If text looks weird, use Data -> From Text/CSV.
-   - Google Sheets: File -> Import -> Upload.
-4. **Do rows one by one**:
-   - Read Premise.
-   - Read Hypothesis.
-   - Ask yourself: "If the premise is true, is the hypothesis 100% guaranteed?"
-   - If 100% guaranteed -> `Yes`
-   - If not guaranteed / just likely -> `No`
-5. **Save often** (every 20-30 rows).
-6. **When finished**, send back your CSV file.
+The file has these columns:
+- `id` = row number/code (do not touch)
+- `premise` = Sentence 1
+- `hypothesis` = Sentence 2
+- `annotator_label` = YOUR answer goes here (Yes or No)
+- `confidence_1to5` = how sure you are (optional)
+- `notes` = optional note
 
-## Important rules
-- Work **alone**. Do not discuss answers with the other annotator.
-- Do not use ChatGPT/AI to label.
-- Do not guess based on "what usually happens". Use only the sentence meaning.
-- If you are unsure, still pick `Yes` or `No` and put confidence `1` or `2`.
-- Please complete all 180 rows.
+## 5) How to open the file
 
-## Quick checklist before sending
-- [ ] All 180 rows have `annotator_label` filled (`Yes` or `No`)
-- [ ] You did not change the premise/hypothesis/id columns
-- [ ] File name is your annotator name (example: `annotator_A.csv`)
+### Option A: Microsoft Excel (Windows)
+1. Save the file on your Desktop.
+2. Open Excel.
+3. Click **File** -> **Open** -> **Browse**.
+4. Find `annotation_template_blind.csv`.
+5. If you don't see it, change file type to "All Files (*.*)" or "Text Files (*.csv)".
+6. Click Open.
+7. If Excel asks how to import: choose **Delimited**, then **Comma**, then Finish.
+8. You should now see columns: id, premise, hypothesis, annotator_label, confidence_1to5, notes.
 
-## Time estimate
-About 45-90 minutes.
+### Option B: Google Sheets
+1. Go to https://sheets.google.com
+2. Click **Blank** or open a new sheet.
+3. Click **File** -> **Import**.
+4. Click **Upload** and select `annotation_template_blind.csv`.
+5. Choose "Replace spreadsheet" or "Insert new sheet".
+6. Click **Import data**.
 
-## Message you can send to the other annotator
-"Hi! Can you help label 180 sentence pairs for my uni project? For each row, answer Yes/No: if the first sentence is true, must the second also be true? Please answer by meaning/logic, not by what is common in real life. Fill only the `annotator_label` column (and optional confidence). Don’t use AI and don’t discuss with me/others. Thanks!"
+## 6) How to do the work (row by row)
+For each row:
+1. Read the `premise` carefully.
+2. Read the `hypothesis` carefully.
+3. Ask: "Is the hypothesis 100% guaranteed by the premise?"
+4. Type `Yes` or `No` in `annotator_label`.
+5. Optionally type confidence:
+   - 5 = very sure
+   - 4 = sure
+   - 3 = medium
+   - 2 = unsure
+   - 1 = guessing
+6. If confusing, write a short note in `notes`.
+
+## 7) Rules you must follow
+- Work alone. Do not talk to the other annotator.
+- Do not use ChatGPT, Gemini, or any AI.
+- Do not search for answers.
+- Do not skip rows. All 180 rows must be filled.
+- Only write `Yes` or `No` (not yes/no/maybe/true/false).
+- Do not delete or edit id/premise/hypothesis.
+
+## 8) Common mistakes (avoid these)
+- WRONG: "The heart attack is likely, so Yes." -> Correct is **No** because not guaranteed.
+- WRONG: "People usually mean that." -> Use sentence meaning only.
+- WRONG: leaving blank rows.
+- WRONG: writing "Maybe".
+- WRONG: changing the premise/hypothesis text.
+
+## 9) Save your work
+- Excel: Click **File -> Save As**. Keep format as CSV.
+- Name your file: `annotator_YOURNAME.csv` (example: `annotator_ali.csv`)
+- Save every 20-30 rows so you don't lose work.
+
+## 10) Before you send it back
+Check this:
+- [ ] All 180 rows have Yes or No in `annotator_label`
+- [ ] No row is blank
+- [ ] You did not change id/premise/hypothesis
+- [ ] File name has your name
+
+## 11) How to send
+Send the finished CSV file back by email/WhatsApp/Telegram as a file attachment.
+
+## 12) If you are confused
+If a sentence is confusing:
+- still choose the best answer (Yes or No)
+- set confidence to 1 or 2
+- write a short note in `notes`
+
+Thank you for helping!
