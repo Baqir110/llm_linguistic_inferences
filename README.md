@@ -141,7 +141,6 @@ The test suite covers prompt behavior, CoT parsing, logprob parsing, metrics, be
 
 - `DATA_CARD.md` — dataset composition, labeling protocol, contested-item second-pass review, limitations.
 - `REPORT.md` — detailed draft report with methodology, reproducibility checklist, and execution note.
-- `Project_Proposal_corrected.md` — cleaned and corrected proposal.
 
 ## Limitations
 
