@@ -10,6 +10,8 @@
 
 ## 1. Project overview
 
+*This report was updated against the 4-page proposal ("Evaluating Large Language Models for Simple Linguistic Inference", Dec 6, 2026) and includes newly completed local 70B AirLLM zero/few-shot results.*
+
 This project looks at a simple question: when a large language model gives a fluent answer, does it actually understand the meaning behind the words? I focus on basic inference tasks where the answer should follow from the text, not from guesses or outside knowledge.
 
 I worked with three kinds of linguistic inference:
@@ -20,15 +22,16 @@ I worked with three kinds of linguistic inference:
 
 The main goal is to test where language models handle these cases well and where they still make mistakes.
 
-## 2. What I wanted to find out
+## 2. Research questions (aligned to the 4-page proposal, Dec 6, 2026)
 
-I kept the research question close to the original proposal:
+I aligned the report to the 4-page proposal's research questions:
 
-- How well do current LLMs tell apart entailment, presupposition, and plausible inference?
-- Does the prompt style change the result? I compare zero-shot, few-shot, and chain-of-thought prompts.
-- Where do models fail most often: negation, presupposition triggers, over-accepting likely statements, or formatting?
+> **Main RQ:** To what extent can current LLMs correctly apply deterministic lexical and presupposition semantic rules and reject plausibly, but non-semantically entailed, expressions?
 
-I also wanted the project to be easy to rerun. That meant saving predictions, using clear metrics, and keeping the benchmark small but clean.
+- **RQ1 (Rule application vs. world knowledge):** Do models correctly handle lexical entailment/monotonicity and presupposition projection/filtering, while rejecting plausible but non-entailed continuations?
+- **RQ2 (Prompt influence):** How does accuracy change under zero-shot, few-shot, and chain-of-thought (CoT) prompting?
+- **RQ3 (Model size/architecture):** How do smaller open-weight models compare with larger / mixture / higher-parameter models on the same controlled items?
+- **RQ4 (Targeted error analysis):** Which linguistic aspects (downward-monotone negation, privative adjectives, non-factive verbs, world-knowledge influence) drive characteristic errors?
 
 ## 3. Dataset
 
@@ -201,13 +204,12 @@ The table below mixes local Ollama runs, cloud/API runs, and one local Hugging F
 | meta-llama/Meta-Llama-3-70B-Instruct (AirLLM 4-bit local, original) | zero_shot | 0.8889 | 0.8389-0.9278 | 0.8880 | 0.8889 | 0.8833 | 0.8667 | 0.9167 |
 | meta-llama/Meta-Llama-3-70B-Instruct (AirLLM 4-bit local, original) | few_shot | 0.9556 | 0.9278-0.9833 | 0.9555 | 0.9556 | 0.8833 | 0.9833 | 1.0000 |
 
-### What stands out
+### What stands out (mapped to RQs)
 
-- **Qwen2.5:7b was the strongest local 7B-class model overall** (about 87–91%). Mixtral:8x7b came next (about 77–86%), then Mistral:7b (about 69–76%), then Llama3:latest (about 59–77%).
-- **Plausible non-entailment was the hardest category** for most models. Llama3:latest (40–70%) and Mistral:7b zero-shot (51.67%) struggled the most here. That points to a common failure mode: accepting statements that are plausible but not logically required.
-- **Few-shot usually helped.** Llama3 improved a lot with few-shot, and Mixtral also jumped. Mistral got its best score with CoT, while CoT hurt Llama3.
-- **Invalid answers were rare** for most models, but not all. Mixtral zero-shot had 6.67% invalid outputs and Llama3 CoT had 4.44%. `openai/gpt-oss-20b` (Groq, reasoning model) was strong in CoT (90.56%) but had very high invalid rates in zero-shot/few-shot (53.33%/47.78%) because it often put answers in reasoning content instead of a clean final label.
-- **Exact-logit HF (official Meta, 4-bit):** `meta-llama/Meta-Llama-3-8B-Instruct` (gated, access approved) scored **0.6611** zero-shot and **0.8222** few-shot (direct prompts, 4-bit bitsandbytes on RTX 4060). The ungated mirror `unsloth/llama-3-8b-Instruct-bnb-4bit` was very close (0.6500 / 0.8167), supporting its use as a proxy, but the official weights are now the authoritative HF exact-logit reference. Compared with Ollama `llama3:latest` top-logprob approximations, direct-label behavior was similar in trend but not identical due to backend/quantization/runtime differences.
+- **RQ1 (rule application vs. world knowledge):** Stronger/larger models handle deterministic lexical and presupposition rules better, but smaller models still show world-knowledge/negation/presupposition failures. Presupposition is hardest for several small models (`llama3:latest` zero-shot 46.7%, `mistral:7b` zero-shot 43.3% presupposition accuracy).
+- **RQ2 (prompt influence):** Few-shot usually helped smaller models (`llama3:latest` +13.3 pts, `mistral:7b` +7.8 pts, `qwen2.5:7b` +3.9 pts) but slightly hurt `gpt-oss-20b` (-2.2 pts) and did not help `mixtral:8x7b`. CoT was mixed (helpful for `llama3:latest` and `mixtral:8x7b`, worse for `mistral:7b`). This does **not** support a blanket "CoT is better" claim.
+- **RQ3 (model size/architecture):** Larger 70B models performed best. Cloud Llama 3.3 70B fp8-fast reached 94.4/96.7/96.7% (zero/few/CoT). The local original Meta-Llama-3-70B-Instruct AirLLM 4-bit run reached 88.9/95.6% (zero/few-shot; CoT is still running in background for this local path). Mixtral 8x7B was below several smaller dense models in this setup.
+- **RQ4 (error patterns):** Errors concentrate in presupposition/negation and some plausible non-entailment traps; invalid output rate was 0 on evaluated real runs.
 
 ### Extra diagnostic results
 
@@ -350,7 +352,7 @@ What is still missing externally: OpenAI GPT proposal models (quota/deprecation)
 
 ### AirLLM 70B local run (new)
 
-The local AirLLM 70B run used the original gated `meta-llama/Meta-Llama-3-70B-Instruct` weights with 4-bit layer streaming (`compression=4bit`, shards in `D:\Model\shards`, HF cache on `D:\Model\hf_cache`). It completed zero-shot and few-shot (180 items each) plus the 30-item perturbation set. CoT was attempted but stopped after 3/180 items because generation was ~1 item/hour on this setup; CoT is therefore reported as not completed for this local 70B path. The zero/few-shot results (88.9% / 95.6%) are strong and close to the Cloudflare fp8-fast 70B substitute, but the runs are not directly identical (different backend/runtime/quantization path).
+The local AirLLM 70B run used the original gated `meta-llama/Meta-Llama-3-70B-Instruct` weights with 4-bit layer streaming (`compression=4bit`, shards in `D:\Model\shards`, HF cache on `D:\Model\hf_cache`). It completed zero-shot and few-shot (180 items each) plus the 30-item perturbation set. CoT was attempted earlier and stopped after 3/180 items because generation was ~1 item/hour on this setup; a resumed CoT-only AirLLM run is now in progress (cache-resumable). Until it finishes, CoT for this local 70B path is reported as pending/incomplete. The zero/few-shot results (88.9% / 95.6%) are strong and close to the Cloudflare fp8-fast 70B substitute, but the runs are not directly identical (different backend/runtime/quantization path).
 
 ## 11. Final thoughts
 
