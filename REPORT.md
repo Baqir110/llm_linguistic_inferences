@@ -35,7 +35,7 @@ I aligned the report to the 4-page proposal's research questions:
 
 ## 3. Dataset
 
-I built a small benchmark with **180 items total**. The data is balanced so the main comparison stays fair:
+I built a small benchmark with **180 items total** plus **30 synonym-replacement perturbation items** (210 total), matching the 4-page proposal. The data is balanced so the main comparison stays fair:
 
 | Category | Yes | No | Total |
 |---|---:|---:|---:|
@@ -44,7 +44,9 @@ I built a small benchmark with **180 items total**. The data is balanced so the 
 | Plausible non-entailment | 30 | 30 | 60 |
 | **Total** | **90** | **90** | **180** |
 
-I also created **30 perturbation pairs** (60 rows total). These are small edits to original items, used to check whether a model gives stable answers when the wording changes slightly.
+The 30 perturbation items (synonym/wording changes) test answer stability/consistency. Four contested items are marked in metadata for full-set vs. uncontested (176-item) analysis.
+
+Subtype note: the dataset covers the proposal phenomena (hypernymy/hyponymy, downward-monotone negation, manner verbs/troponymy, intersective/privative modifiers, factive/non-factive/change-of-state/iterative/cleft presuppositions, conditional/explicit suppression, plausible-vs-strict event inferences). Internal subtype labels are finer-grained than the proposal's illustrative subgroup counts; category/label balance is preserved.
 
 ### Dataset construction
 
