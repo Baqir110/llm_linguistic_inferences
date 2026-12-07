@@ -51,7 +51,7 @@ Good thinking: "The first sentence forces the second sentence to be true." (RIGH
 
 ## 4) What you receive
 You will receive one of these files (XLSX is easiest):
-- `annotation_template_blind.xlsx` (recommended for Excel/Google Sheets — has dropdowns)
+- `annotation_template_blind_options.xlsx` (recommended for Excel/Google Sheets — has dropdowns)
 - `annotation_template_blind.csv` (simple table file)
 
 CSV means a simple table file. It opens in Excel or Google Sheets.
@@ -67,7 +67,7 @@ The file has these columns:
 ## 5) How to open the file
 
 ### Easiest: Excel file (.xlsx)
-1. Save `annotation_template_blind.xlsx` on your Desktop.
+1. Save `annotation_template_blind_options.xlsx` on your Desktop.
 2. Double-click it to open in Excel.
 3. Read the "Instructions" tab, then go to the "Annotation" tab.
 4. Use the dropdown in `annotator_label` to pick Yes/No.
