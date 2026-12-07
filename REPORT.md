@@ -245,6 +245,20 @@ The table below mixes local Ollama runs, cloud/API runs, and one local Hugging F
 
 High false positive rates point to over-entailment. Llama3 and Mistral show that pattern clearly, which lines up with their tendency to accept plausible but unsupported statements.
 
+### Uncontested accuracy (176 items; 4 contested removed)
+
+| Model | zero_shot | few_shot | cot |
+|---|---:|---:|---:|
+| meta-llama/Meta-Llama-3-70B-Instruct (AirLLM 4-bit local) | 88.64 | 95.45 | pending |
+| @cf/meta/llama-3.3-70b-instruct-fp8-fast (Cloudflare) | 94.32 | 96.59 | 96.59 |
+| meta-llama/Meta-Llama-3-8B-Instruct (HF 4-bit) | 65.34 | 81.82 | - |
+| unsloth/llama-3-8b-Instruct-bnb-4bit (HF mirror) | 64.20 | 81.25 | - |
+| llama3:latest (Ollama tag) | 67.05 | 76.70 | 59.66 |
+| mistral:7b (Ollama tag) | 68.75 | 73.86 | 75.57 |
+| mixtral:8x7b (Ollama tag) | 77.27 | 85.23 | 76.14 |
+| qwen2.5:7b (Ollama tag) | 86.36 | 90.34 | 89.77 |
+| openai/gpt-oss-20b (Groq) | 44.32 | 35.80 | 91.48 |
+
 ### Perturbation robustness (30 items)
 
 | Model | Strategy | Consistency | Joint Acc. | Orig. Acc. | Perturbed Acc. |
