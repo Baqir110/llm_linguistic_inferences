@@ -1,168 +1,228 @@
-# [Evaluating Large Language Models on Simple Linguistic Inferences](REPORT.md)
+# Evaluating Large Language Models on Simple Linguistic Inferences
 
-**Author:** Muhammad Baqir (Matriculation No. 2184791)  
-**Course:** GdI-Proj-B/M: LLMs and Linguistic Theory (WS 2026/27) — [University of Bamberg](https://www.uni-bamberg.de/en/)  
+**Author:** Muhammad Baqir (Matriculation No. 2184791)
+
+**Course:** GdI-Proj-B/M: LLMs and Linguistic Theory (WS 2026/27)
+
+**University:** [University of Bamberg](https://www.uni-bamberg.de/en/)
+
 **Supervisor:** [Dr. Luke Burke](https://www.uni-bamberg.de/en/)
 
-> Repository: [github.com/Baqir110/llm_linguistic_inferences](https://github.com/Baqir110/llm_linguistic_inferences) · Report: [REPORT.md](REPORT.md) · [REPORT.pdf](REPORT.pdf) · [REPORT.tex](REPORT.tex)
+> [Project report](REPORT.md) · [PDF report](REPORT.pdf) · [LaTeX source](REPORT.tex) · [Data card](DATA_CARD.md)
 
 ## Overview
 
-This repository implements a controlled benchmark and evaluation pipeline for testing whether language models distinguish strict linguistic inference from plausible but unsupported conclusions. The benchmark contains **180 balanced premise–hypothesis pairs** (60 per category, 30 Yes/30 No each) and **30 truth-preserving lexical perturbations**.
+This repository provides a controlled benchmark and reproducible evaluation pipeline for examining whether large language models distinguish strict linguistic inference from plausible but unsupported conclusions.
 
-### Categories
+The main benchmark contains 180 premise-hypothesis pairs:
 
-1. **Lexical entailment (`lexical_entailment`)** — hypernyms, manner verbs, intersective/privative modifiers, and downward-monotone negation controls.
-2. **Presupposition projection (`presupposition`)** — change-of-state verbs, factives, iteratives, clefts, projection under negation/questions, and non-factive/filter controls.
-3. **Plausible non-entailment (`plausible_non_entailment`)** — world-plausible but logically unsupported continuations, paired with strictly entailed controls.
+- 60 lexical entailment items
+- 60 presupposition projection items
+- 60 plausible non-entailment items
+- 30 Yes and 30 No examples in each category
+- 30 truth-preserving lexical perturbations
+- 4 theory-dependent items marked as contested
 
-## Repository structure
+The project evaluates prompt effects and model behavior across zero-shot, few-shot, and chain-of-thought prompting. It also records invalid responses, log probabilities where supported, robustness under perturbations, confidence intervals, paired significance tests, and rule-based error categories.
+
+## Key Results
+
+The complete methodology and interpretation are in [REPORT.md](REPORT.md). The strongest configurations in the saved results include:
+
+| Model or configuration | Strategy | Accuracy |
+|---|---|---:|
+| Cloudflare Llama 3.3 70B fp8-fast | Few-shot | 96.67% |
+| Cloudflare Llama 3.3 70B fp8-fast | Chain-of-thought | 96.67% |
+| Local Meta-Llama-3-70B-Instruct 4-bit | Few-shot | 95.56% |
+| Qwen 2.5 7B | Few-shot | 90.56% |
+| GPT-OSS 20B via Groq | Chain-of-thought | 90.56% |
+
+Human annotation results are also preserved:
+
+- 12 annotators labeled all 180 items.
+- Fleiss' kappa: 0.8860.
+- Mean pairwise kappa: 0.8861.
+- Majority-vote agreement with project gold labels: 97.22%.
+- 37 items had at least one differing human label.
+
+All disagreement decisions and linguistic rationales are documented in [results/human_disagreement_adjudication.csv](results/human_disagreement_adjudication.csv).
+
+## Repository Structure
 
 ```text
-llm_linguistic_inferences/
-├── data/
-│   ├── inference_benchmark.csv       # 180 gold-annotated, balanced items
-│   └── perturbation_benchmark.csv    # 30 truth-preserving paraphrases
-├── scripts/
-│   ├── run_all.sh                    # Linux/macOS batch runner (resumable)
-│   └── run_all.ps1                   # Windows PowerShell batch runner (resumable)
-├── src/
-│   ├── analyze.py                    # Aggregation, primary/exploratory summaries, plots
-│   ├── backends.py                   # Ollama, Hugging Face, and OpenAI backends
-│   ├── evaluate.py                   # CLI runner, JSONL cache, run manifest
-│   ├── metrics.py                    # Metrics, CIs, McNemar, baselines, error attribution
-│   └── prompts.py                    # Shared task definition and prompt builders
-├── tests/
-│   └── test_pipeline.py              # Unit tests + benchmark integrity + regressions
-├── results/                          # Predictions, summaries, plots, manifests
-├── annotation/                       # Human annotation templates/materials
-├── DATA_CARD.md                      # Dataset documentation and contested-item review
-├── REPORT.md                         # Detailed project report
-├── REPORT.pdf                        # Report PDF
-├── REPORT.tex                        # LaTeX report source
-├── pyproject.toml                    # Package metadata and optional extras
-└── requirements.txt                  # Convenience dependency list
+data/
+  inference_benchmark.csv
+  perturbation_benchmark.csv
+
+src/
+  backends.py       # Ollama, Hugging Face, AirLLM, and OpenAI-compatible backends
+  config.py         # Model IDs and backend defaults
+  evaluate.py       # Evaluation CLI, caching, and run manifests
+  prompts.py        # Shared task definition and prompt strategies
+  metrics.py        # Metrics, bootstrap intervals, significance tests, robustness
+  analyze.py        # Aggregate analysis and publication-ready plots
+
+scripts/
+  run_all.sh        # Linux/macOS batch runner
+  run_all.ps1       # Windows batch runner
+  make_report_pdf.py
+
+tests/
+  test_pipeline.py  # Prompt, parsing, metrics, integrity, and regression tests
+
+annotation/
+  # Blind templates and human annotation protocol
+
+results/
+  # Raw predictions, manifests, summaries, agreement results, and plots
 ```
 
-### Key files (linked)
+## Installation
 
-- Data: [`data/inference_benchmark.csv`](data/inference_benchmark.csv), [`data/perturbation_benchmark.csv`](data/perturbation_benchmark.csv)
-- Code: [`src/analyze.py`](src/analyze.py), [`src/backends.py`](src/backends.py), [`src/evaluate.py`](src/evaluate.py), [`src/metrics.py`](src/metrics.py), [`src/prompts.py`](src/prompts.py), [`src/config.py`](src/config.py)
-- Scripts: [`scripts/run_all.sh`](scripts/run_all.sh), [`scripts/run_all.ps1`](scripts/run_all.ps1), [`scripts/make_report_pdf.py`](scripts/make_report_pdf.py)
-- Tests: [`tests/test_pipeline.py`](tests/test_pipeline.py)
-- Docs: [`DATA_CARD.md`](DATA_CARD.md), [`REPORT.md`](REPORT.md), [`REPORT.pdf`](REPORT.pdf), [`REPORT.tex`](REPORT.tex)
-- Config: [`pyproject.toml`](pyproject.toml), [`requirements.txt`](requirements.txt), [`.gitignore`](.gitignore)
-- Results: [`results/`](results/) (see [Outputs](#outputs))
+Python 3.10 or newer is required.
 
-## Setup
-
-### Option A: [pip](https://pip.pypa.io/) + requirements
+### Core environment
 
 ```bash
 python -m venv .venv
+
 # Linux/macOS
 source .venv/bin/activate
+
 # Windows PowerShell
 # .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+
+python -m pip install -e ".[dev]"
 ```
 
-### Option B: [pyproject](pyproject.toml) extras
+Install optional backend dependencies when required:
 
 ```bash
-pip install -e .
-pip install -e .[openai]   # OpenAI backend
-pip install -e .[hf]       # Hugging Face backend
-pip install -e .[dev]      # pytest
-pip install -e .[all]      # everything
+python -m pip install -e ".[openai]"
+python -m pip install -e ".[hf]"
+python -m pip install -e ".[all]"
 ```
 
-## Design notes
+The Hugging Face backend requires substantial GPU memory for some model families. The 4-bit configuration is intended for lower-VRAM systems.
 
-- **Shared task definition:** all strategies use the same task definition so prompt comparisons are not confounded by extra hints (see [`src/prompts.py`](src/prompts.py)).
-- **Balanced labels:** 30 Yes / 30 No per category; constant guesser = 50%.
-- **Contested items:** 4 theory-dependent items are flagged with `contested` and `contested_note`; report `acc_excl_contested` alongside main metrics (see [`DATA_CARD.md`](DATA_CARD.md)).
-- **Invalid outputs:** malformed/non-Yes/No outputs count as errors and are reported as `invalid_rate`.
-- **CoT parsing:** CoT requires an explicit `Final Answer: Yes|No`; reasoning text alone is scored `Invalid`.
-- **Log-probabilities:** direct prompts record `prob_yes`, `prob_no`, and `logprob_margin` where backend support exists. HF gives exact next-token probabilities; [Ollama](https://ollama.com/)/OpenAI-compatible use top-logprob approximations.
-- **Resumable runs:** predictions are cached in `results/.cache_*.jsonl`; reruns resume after interruptions. Cache entries are validated against premise/hypothesis content.
-- **Run manifest:** each run writes `results/manifest_<model>.json` with command, timestamp, prompt hash, dataset hashes, platform, and git commit when available.
-- **Primary vs exploratory metrics:** [`src/analyze.py`](src/analyze.py) writes [`results/primary_summary.csv`](results/primary_summary.csv), [`results/exploratory_summary.csv`](results/exploratory_summary.csv), and [`results/metrics_designation.json`](results/metrics_designation.json). Primary metrics are intended for main comparisons; exploratory metrics are diagnostic.
+## Running Evaluations
 
-## Running experiments
-
-### 1. [Ollama](https://ollama.com/) (local open-weight models)
+### Ollama
 
 ```bash
 ollama pull llama3:8b
 python -m src.evaluate --backend ollama --model llama3:8b
 ```
 
-### 2. [Hugging Face](https://huggingface.co/) (exact direct log-probabilities)
+The local runs saved in `results/` include `llama3:latest`, `mistral:7b`, `mixtral:8x7b`, and `qwen2.5:7b`.
+
+### Hugging Face
 
 ```bash
-# Default: ungated mirror (no HF_TOKEN required), configured in src/config.py
 python -m src.evaluate --backend hf
-
-# Optional: explicitly choose a model / switch back after Meta approval
-# export MODEL_ID="meta-llama/Meta-Llama-3-8B-Instruct"
-# export HF_TOKEN="hf_..."
-# python -m src.evaluate --backend hf
 ```
 
-### 3. [OpenAI API](https://platform.openai.com/docs/api-reference)
+To select a gated or alternative model:
 
 ```bash
-# Linux/macOS
-export OPENAI_API_KEY="your-key-here"
-# Windows PowerShell
-# $env:OPENAI_API_KEY="your-key-here"
+export MODEL_ID="meta-llama/Meta-Llama-3-8B-Instruct"
+export HF_TOKEN="your-hugging-face-token"
+python -m src.evaluate --backend hf --load-in-4bit
+```
+
+### OpenAI-compatible APIs
+
+```bash
+export OPENAI_API_KEY="your-api-key"
 python -m src.evaluate --backend openai --model gpt-4o
 ```
 
-### 4. Aggregate results
+A custom endpoint can be supplied with `--base-url`.
+
+### Aggregate all saved results
 
 ```bash
 python -m src.analyze
 ```
 
-### 5. Full batch
+### Run the complete batch
 
 ```bash
 # Linux/macOS
 bash scripts/run_all.sh
+
 # Windows PowerShell
 powershell -ExecutionPolicy Bypass -File scripts/run_all.ps1
 ```
 
+## Evaluation Design
+
+- **Shared task definition:** Zero-shot, few-shot, and chain-of-thought prompts use the same inference criteria.
+- **Balanced benchmark:** 30 Yes and 30 No items per category.
+- **Contested sensitivity:** The 4 contested items are included in the main metrics and excluded in `acc_excl_contested`.
+- **Invalid outputs:** Malformed or non-binary answers are counted as `invalid_rate`.
+- **Chain-of-thought parsing:** A response is valid only when it contains an explicit `Final Answer: Yes` or `Final Answer: No`.
+- **Direct log probabilities:** Hugging Face exact next-token probabilities and API top-logprob approximations are recorded separately.
+- **Resumable runs:** JSONL cache files preserve completed predictions and verify premise/hypothesis content before reuse.
+- **Reproducibility:** Each run can write a manifest containing model, backend, prompts, dataset hashes, platform, command, timestamp, and git commit.
+
+Primary metrics and exploratory diagnostics are intentionally separated:
+
+- Primary: accuracy, macro-F1, balanced accuracy, confidence intervals, and paired significance tests.
+- Exploratory: false-positive rate, false-negative rate, invalid rate, contested-item sensitivity, robustness, error attribution, and log-probability margin.
+
 ## Outputs
 
-[`src/evaluate.py`](src/evaluate.py) writes per-model prediction/summary/robustness CSVs and a manifest. [`src/analyze.py`](src/analyze.py) writes:
+The evaluation runner creates per-model prediction, summary, robustness, perturbation, and manifest files.
 
-- [`results/master_summary.csv`](results/master_summary.csv), [`results/primary_summary.csv`](results/primary_summary.csv), [`results/exploratory_summary.csv`](results/exploratory_summary.csv)
-- [`results/majority_baselines.csv`](results/majority_baselines.csv), [`results/significance_tests.csv`](results/significance_tests.csv)
-- [`results/error_attribution.csv`](results/error_attribution.csv), [`results/robustness_summary.csv`](results/robustness_summary.csv)
-- [`results/effect_size_deltas.csv`](results/effect_size_deltas.csv), [`results/metrics_designation.json`](results/metrics_designation.json)
-- [`results/category_accuracy_comparison.png`](results/category_accuracy_comparison.png), [`results/fp_fn_rates.png`](results/fp_fn_rates.png)
+The analysis runner creates cross-model summaries, significance tests, error attribution, robustness comparisons, effect-size deltas, and plots:
+
+- [results/master_summary.csv](results/master_summary.csv)
+- [results/primary_summary.csv](results/primary_summary.csv)
+- [results/exploratory_summary.csv](results/exploratory_summary.csv)
+- [results/significance_tests.csv](results/significance_tests.csv)
+- [results/error_attribution.csv](results/error_attribution.csv)
+- [results/robustness_summary.csv](results/robustness_summary.csv)
+- [results/category_accuracy_comparison.png](results/category_accuracy_comparison.png)
+- [results/fp_fn_rates.png](results/fp_fn_rates.png)
+- [results/metrics_designation.json](results/metrics_designation.json)
 
 ## Tests
 
 ```bash
-pytest -v
+python -m pytest -v
 ```
 
-The test suite ([`tests/test_pipeline.py`](tests/test_pipeline.py)) covers prompt behavior, CoT parsing, logprob parsing, metrics, benchmark integrity, perturbation integrity, cache round-trip/type safety, HF guard behavior, and OpenAI whitespace-token handling.
+The test suite covers prompt construction, chain-of-thought parsing, log-probability parsing, metrics, benchmark integrity, perturbation integrity, cache behavior, and backend guards.
 
 ## Documentation
 
-- [`DATA_CARD.md`](DATA_CARD.md) — dataset composition, labeling protocol, contested-item second-pass review, limitations.
-- [`REPORT.md`](REPORT.md) — detailed project report with methodology, results, and reproducibility.
-- [`REPORT.pdf`](REPORT.pdf) — report PDF.
-- [`REPORT.tex`](REPORT.tex) — LaTeX report source.
+- [REPORT.md](REPORT.md) — complete academic report.
+- [REPORT.pdf](REPORT.pdf) — PDF version of the report.
+- [REPORT.tex](REPORT.tex) — LaTeX source.
+- [DATA_CARD.md](DATA_CARD.md) — dataset composition and annotation documentation.
+- [annotation/ANNOTATION_PROTOCOL.md](annotation/ANNOTATION_PROTOCOL.md) — human annotation procedure.
+
+## Results and Reproducibility
+
+Saved evaluations include:
+
+- Ollama: Llama 3, Mistral 7B, Mixtral 8x7B, and Qwen 2.5 7B.
+- Groq: GPT-OSS 20B.
+- Cloudflare Workers AI: a Llama 3.3 70B fp8-fast cloud variant.
+- Hugging Face: official gated Meta-Llama-3-8B-Instruct 4-bit and an Ungated Llama 3 8B mirror.
+- Local AirLLM: original Meta-Llama-3-70B-Instruct 4-bit for zero-shot, few-shot, and perturbation runs.
+- Academic Cloud: DeepSeek V4 Flash 0731 as an additional run.
+
+The original Meta-Llama-3-70B-Instruct chain-of-thought run was not completed because AirLLM layer-streamed generation was too slow on the available RTX 4060 8GB hardware. Cloud 70B chain-of-thought results are preserved separately and should not be treated as a direct substitute for the local run.
 
 ## Limitations
 
-- Real runs included: [`llama3:latest`](https://ollama.com/library/llama3), [`mistral:7b`](https://ollama.com/library/mistral), [`mixtral:8x7b`](https://ollama.com/library/mixtral), and [`qwen2.5:7b`](https://ollama.com/library/qwen2.5) via [Ollama](https://ollama.com/); [`openai/gpt-oss-20b`](https://huggingface.co/openai/gpt-oss-20b) via [Groq](https://groq.com/); [`@cf/meta/llama-3.3-70b-instruct-fp8-fast`](https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/) via [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/) (labeled fp8-fast 70B cloud substitute); original gated [`meta-llama/Meta-Llama-3-70B-Instruct`](https://huggingface.co/meta-llama/Meta-Llama-3-70B-Instruct) via local [AirLLM](https://github.com/lyogavin/airllm) 4-bit on RTX 4060 (`zero_shot`/`few_shot` + perturbation complete; CoT running, cache-resumable); official gated [`meta-llama/Meta-Llama-3-8B-Instruct`](https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct) via local HF 4-bit exact-logit (`zero_shot`/`few_shot`); [`unsloth/llama-3-8b-Instruct-bnb-4bit`](https://huggingface.co/unsloth/llama-3-8b-Instruct-bnb-4bit) ungated mirror; and `deepseek-v4-flash-0731` via [SAIA/Academic Cloud](https://academiccloud.de/) (extra run, complete). See [`REPORT.md`](REPORT.md)/[`REPORT.pdf`](REPORT.pdf) for full metrics and caveats.
-- Human inter-annotator agreement completed (12 annotators, 180 items): Fleiss kappa 0.8860, mean pairwise kappa 0.8861, majority-vs-gold 0.9722 (37/180 items had any disagreement). See [`results/human_iaa_summary.csv`](results/human_iaa_summary.csv) and [`results/human_annotations_merged.csv`](results/human_annotations_merged.csv).
-- Backend/model log-probability comparability differs (exact HF logits vs. Ollama/OpenAI top-logprob approximations; mirror/quantization/runtime differ from official Meta weights).
-- The dataset is small and should not be used as a general certification of model capability.
+- The benchmark contains 180 items and is not a general test of linguistic competence.
+- Labels are project-authored and include theory-dependent contested cases.
+- The 12 human annotators provide an inter-annotator agreement check, but the annotation process should be independently replicated before external publication.
+- Log-probability margins are not directly comparable across exact Hugging Face logits and API top-logprob approximations.
+- Quantization, model mirrors, runtime, and backend differences limit direct model comparisons.
+- Automatic error attribution is heuristic and not a human-validated causal explanation.
+
+Before public release or formal publication, the dataset license and source/derivation terms should also be reviewed.
