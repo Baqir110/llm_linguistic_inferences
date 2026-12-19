@@ -78,7 +78,7 @@ def build_cover(story):
         ['Course', 'GdI-Proj-B/M: LLMs and Linguistic Theory (Projektmodul)'],
         ['Supervision', 'Dr. Luke Burke, University of Bamberg'],
         ['Semester', 'WS 2026/27'],
-        ['Date', 'November 22, 2026'],
+        ['Date', 'December 18, 2026'],
         ['Repository', 'https://github.com/Baqir110/llm_linguistic_inferences'],
     ]
     data = [[Paragraph(f'<b>{k}</b>', styles['small']), Paragraph(v, styles['small'])] for k, v in info]

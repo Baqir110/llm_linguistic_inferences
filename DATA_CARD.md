@@ -86,7 +86,7 @@ Items are marked `contested=True` when competent linguistic theories or common a
 
 ## 5. Second-pass linguistic review (documented)
 
-This review was performed as a systematic second pass over contested items and category design. It is **not** independent human inter-annotator agreement. No external annotator study was run in this repository; collecting independent annotations and computing agreement (e.g., Cohen's kappa / Fleiss' kappa) is a required limitation to address before external publication.
+This second-pass review covered contested items and category design. In addition, 12 annotators independently labeled all 180 benchmark items using the blind annotation template. Their agreement statistics and the adjudication of disagreements are available in `results/human_iaa_summary.csv`, `results/human_iaa_pairwise.csv`, and `results/human_disagreement_adjudication.csv`.
 
 ### Contested items
 
@@ -121,9 +121,9 @@ pytest -v
 
 ## 7. Limitations
 
-- The dataset is small (180 main + 30 perturbation items) and not representative of all linguistic phenomena.
-- Labels reflect one project annotation protocol; some items are theory-dependent.
-- No independent human inter-annotator agreement is reported.
+- The dataset is small (180 main + 30 perturbation items) and does not represent all linguistic phenomena.
+- Labels follow the project annotation protocol; some items are theory-dependent.
+- Agreement was high across 12 annotators (Fleiss' kappa 0.8860), but 37 of 180 items received at least one differing label. These cases are documented in the adjudication log.
 - Subtype names are useful for organization but do not replace expert linguistic annotation.
 - Automated error attribution in code is heuristic and should be treated as exploratory.
 

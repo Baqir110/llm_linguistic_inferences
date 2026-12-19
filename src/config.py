@@ -1,35 +1,29 @@
-"""Central model configuration.
+"""Model IDs and defaults for the supported inference backends.
 
-Set MODEL_ID in your environment to override the backend default, e.g.:
-  # After Meta approves your Hugging Face access, switch back to the gated original:
-  # export MODEL_ID="meta-llama/Meta-Llama-3-8B-Instruct"
-  # PowerShell:
-  # $env:MODEL_ID="meta-llama/Meta-Llama-3-8B-Instruct"
-
-HF_TOKEN / HUGGING_FACE_HUB_TOKEN is optional for public ungated mirrors.
-It is only required for gated models such as meta-llama/Meta-Llama-3-8B-Instruct.
+Set MODEL_ID to override a backend default. HF_TOKEN or
+HUGGING_FACE_HUB_TOKEN is only required for gated Hugging Face models.
 """
 
 from __future__ import annotations
 
 import os
 
-# --- Single place to change the default HF model ---
-# Gated original (requires Meta/HF approval + HF_TOKEN):
+# Hugging Face model defaults.
+# The original Meta model requires approved access and an HF token.
 GATED_HF_MODEL_ID = "meta-llama/Meta-Llama-3-8B-Instruct"
 
-# Ungated mirror defaults by runtime:
-# Full-weight transformers mirror (fp16/bf16 depending on hardware):
+# Public mirrors, selected by runtime:
+# Full-weight Transformers model (fp16/bf16, depending on hardware).
 DEFAULT_HF_MODEL_ID = "NousResearch/Meta-Llama-3-8B-Instruct"
-# 4-bit bitsandbytes mirror for limited VRAM (e.g. RTX 4060 8GB exact-logit runs):
+# 4-bit bitsandbytes model for systems with limited VRAM.
 DEFAULT_HF_4BIT_MODEL_ID = "unsloth/llama-3-8b-Instruct-bnb-4bit"
 
 HF_MODEL_PRESETS = {
-    # Ungated mirrors
+    # Public mirrors.
     "llama3-8b-instruct-mirror": DEFAULT_HF_MODEL_ID,
     "llama3-8b-instruct-4bit-mirror": DEFAULT_HF_4BIT_MODEL_ID,
     "unsloth-llama3-8b-4bit": DEFAULT_HF_4BIT_MODEL_ID,
-    # Gated original (switch back after Meta approval; requires HF_TOKEN)
+    # Original gated Meta model.
     "meta-llama-3-8b-instruct": GATED_HF_MODEL_ID,
 }
 

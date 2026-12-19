@@ -7,7 +7,7 @@
 
 ## Abstract
 
-This project evaluates open-weight large language models (LLMs) on a controlled 180-item benchmark of simple linguistic inferences: lexical entailment/monotonicity, presupposition projection/filtering, and plausible non-entailment versus strictly entailed event relations, plus 30 synonym-replacement perturbations. Models from 7B to 70B are tested under zero-shot, few-shot, and chain-of-thought prompting across local and API backends. Larger 70B models perform best (up to 96.7% accuracy), while smaller models show higher false-positive and presupposition/negation errors. Few-shot prompting often improves performance, but CoT effects are model-dependent. Human validation by 12 independent annotators shows strong agreement with the gold labels (Fleiss' kappa = 0.886; majority-vs-gold = 97.22%). Results are reported as controlled benchmark evidence, with explicit limitations for backend comparability, dataset size, and incomplete local 70B CoT.
+This project evaluates open-weight large language models (LLMs) on a controlled 180-item benchmark of simple linguistic inferences: lexical entailment/monotonicity, presupposition projection/filtering, and plausible non-entailment versus strictly entailed event relations, plus 30 synonym-replacement perturbations. Models from 7B to 70B are tested under zero-shot, few-shot, and chain-of-thought prompting across local and API backends. Larger 70B models perform best (up to 96.7% accuracy), while smaller models show higher false-positive and presupposition/negation errors. Few-shot prompting often improves performance, but CoT effects are model-dependent. Human validation by 12 independent annotators shows strong agreement with the gold labels (Fleiss' kappa = 0.886; majority-vs-gold = 97.22%). Results are limited by backend comparability, dataset size, and the incomplete local 70B CoT run.
 
 ## Executive summary
 
@@ -15,7 +15,7 @@ This project evaluates open-weight large language models (LLMs) on a controlled 
 - **Runs completed**: 10 model configs across Ollama, Groq, Cloudflare, local HF, local AirLLM, and SAIA/Academic Cloud (including 1 extra DeepSeek run). Best observed: `@cf/meta/llama-3.3-70b-instruct-fp8-fast` cloud fp8-fast (94–97% acc); strongest local 70B run: `meta-llama/Meta-Llama-3-70B-Instruct` via AirLLM 4-bit (89–96% on zero/few-shot); strongest small local: `qwen2.5:7b` (87–91%).
 - **Main finding**: Plausible non-entailment and presupposition are the hardest categories for weaker models (model-dependent); weaker models show high false-positive/over-entailment rates. Few-shot often helps; CoT effects are model-dependent.
 - **HF exact-logit check**: Completed on official gated `meta-llama/Meta-Llama-3-8B-Instruct` (4-bit bitsandbytes on RTX 4060, `zero_shot`/`few_shot`, exact `prob_yes/prob_no/logprob_margin`) and on ungated mirror `unsloth/llama-3-8b-Instruct-bnb-4bit` for comparison.
-- **Key gaps**: 70B local AirLLM CoT is still running (slow layer-streamed inference, cache-resumable); dataset is small/self-authored; 37/180 human-labeled items had any disagreement (adjudication log recommended). GPT-4o/GPT-3.5 are optional extras (not run).
+- **Key gaps**: Local AirLLM 70B CoT was not completed because layer-streamed generation was too slow; dataset is small and project-authored; 37/180 items had at least one annotator disagreement, all documented in the adjudication log. GPT-4o/GPT-3.5 are optional models and were not run.
 
 ## 1. Introduction
 
@@ -63,16 +63,16 @@ Subtype taxonomy (by `subtype`): lexical — hypernymy/hyponymy 20, downward-mon
 - **Source/authoring**: Items were authored for this project, inspired by linguistic inference categories discussed in the course/proposal literature; I did not copy benchmark items from published datasets.
 - **Balancing**: Each category has 30 Yes and 30 No items (60 per category, 180 total) to avoid class/category imbalance.
 - **Label review**: Labels were checked against the intended linguistic reading; 4 theory-dependent cases are kept but flagged as `contested` and reported separately in sensitivity analysis.
-- **Known risk**: Single-team authorship can introduce blind spots; independent human annotation is still required before treating labels as validated gold.
+- **Known risk**: Project-authored labels may still contain blind spots. Agreement from 12 annotators and the documented adjudication reduce, but do not eliminate, this risk.
 
 ### Data quality steps
 
-I tried to make the dataset clean and defensible:
+The dataset was prepared with the following checks:
 
-- I removed duplicate and near-duplicate items.
-- I kept the few-shot examples out of the main benchmark.
-- I marked **4 contested items** where the label can depend on linguistic theory. They stay in the main set, but I also report results with them removed.
-- I wrote a data card in `DATA_CARD.md` that explains the dataset, labels, and limits.
+- Duplicate and near-duplicate items were removed.
+- Few-shot examples were kept separate from the benchmark.
+- **Four contested items** were flagged and are reported both with and without those items.
+- Dataset composition, labeling, and limitations are documented in `DATA_CARD.md`.
 
 ### Example items
 
@@ -92,7 +92,7 @@ The code supports three backends:
 - **Hugging Face** for local transformer models, with exact Yes/No token probabilities for direct prompts.
 - **OpenAI API** for OpenAI-compatible chat models.
 
-Real evaluations were run through Ollama on four models: `llama3:latest` (Llama 3 8B class), `mistral:7b` (Mistral 7B class), `mixtral:8x7b` (Mixtral 8x7B), and `qwen2.5:7b` (Qwen 2.5 7B). `openai/gpt-oss-20b` (GPT-OSS 20B) was run via Groq, `@cf/meta/llama-3.3-70b-instruct-fp8-fast` via Cloudflare Workers AI, and `deepseek-v4-flash-0731` via SAIA/Academic Cloud (extra run, not in the target model-family list). In addition, a local `meta-llama/Meta-Llama-3-70B-Instruct` run was performed (original gated Meta weights, Llama 3.3 70B class) via AirLLM 4-bit layer-streamed inference on RTX 4060 8GB using pre-split shards on `D:\Model\shards` (zero/few-shot + 30-item perturbation complete; CoT resumed in background, cache-resumable). The Cloudflare model is an fp8-fast Llama 3.3 70B variant - close to the proposal target, but not the same runtime/quantization as this local AirLLM run.
+Real evaluations were run through Ollama on four models: `llama3:latest` (Llama 3 8B class), `mistral:7b` (Mistral 7B class), `mixtral:8x7b` (Mixtral 8x7B), and `qwen2.5:7b` (Qwen 2.5 7B). `openai/gpt-oss-20b` (GPT-OSS 20B) was run via Groq, `@cf/meta/llama-3.3-70b-instruct-fp8-fast` via Cloudflare Workers AI, and `deepseek-v4-flash-0731` via SAIA/Academic Cloud (extra run, not in the target model-family list). A local `meta-llama/Meta-Llama-3-70B-Instruct` run used the original gated Meta weights with AirLLM 4-bit layer-streamed inference on an RTX 4060 8GB (zero/few-shot and perturbation runs completed). CoT was attempted but stopped after 3/180 items because generation was too slow to complete in a reasonable time. The Cloudflare model is an fp8-fast Llama 3.3 70B variant and does not use the same runtime or quantization as the local AirLLM run.
 
 The table below summarizes proposal coverage and run status.
 
@@ -104,14 +104,14 @@ The table below summarizes proposal coverage and run status.
 | Mistral 7B | Completed | `mistral:7b` via Ollama, 180×3 + 30 perturbations | — |
 | Mixtral 8x7B | Completed | `mixtral:8x7b` via Ollama, 180×3 + 30 perturbations | — |
 | Llama 3.3 70B / 70B-class (cloud substitute) | Completed | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` via Cloudflare Workers AI, 180×3 + 30 perturbations | fp8-fast quantized cloud variant; not identical to original local/HF Meta 70B weights/runtime. |
-| Meta-Llama-3-70B-Instruct (original, local AirLLM) | Partially completed (zero/few-shot + perturbation) | `meta-llama/Meta-Llama-3-70B-Instruct` via AirLLM 4-bit layer-streamed inference on RTX 4060 8GB (`D:\Model\shards`), 180×2 + 30×2 perturbations | Local original gated Meta weights run. CoT omitted because AirLLM layer streaming was ~1 item/hour for 400-token CoT (infeasible). Labeled as 4-bit AirLLM local inference, not full in-memory HF. |
+| Meta-Llama-3-70B-Instruct (original, local AirLLM) | Partially completed (zero/few-shot + perturbation) | `meta-llama/Meta-Llama-3-70B-Instruct` via AirLLM 4-bit layer-streamed inference on RTX 4060 8GB, 180×2 + 30×2 perturbations | Local original gated Meta weights run. CoT was stopped after 3/180 items because generation was too slow to complete in a reasonable time. Labeled as 4-bit AirLLM local inference, not full in-memory HF. |
 | GPT-4o | Blocked | — | OpenAI API quota/billing constraint. |
 | GPT-3.5-turbo / current replacement | Blocked | — | Original model deprecated; replacement not run due to quota/cost. |
 | Meta-Llama-3-8B-Instruct (HF exact-logit) | Completed (official gated, 4-bit local load) | `meta-llama/Meta-Llama-3-8B-Instruct` via HF transformers + bitsandbytes 4-bit on RTX 4060, `zero_shot`/`few_shot` | Official gated Meta weights; access approved. Loaded in 4-bit on 8GB VRAM for exact next-token direct-prompt `prob_yes/prob_no/logprob_margin`. Also ran ungated mirror `unsloth/llama-3-8b-Instruct-bnb-4bit` for comparison. |
 | Qwen 2.5 7B (proposal) | Completed | `qwen2.5:7b` (Ollama), 180x3 + 30 perturbations | Covered by local Ollama run. |
 | GPT-OSS 20B (proposal) | Completed | `openai/gpt-oss-20b` (Groq), 180x3 + 30 perturbations | Covered by Groq API run. |
 
-**Impact of blocked/substituted runs on conclusions:** Official gated `meta-llama/Meta-Llama-3-8B-Instruct` is now run (4-bit local HF on RTX 4060). The original Meta 70B is also run locally via AirLLM 4-bit for zero/few-shot + perturbation; CoT is running in background (cache-resumable) and is not yet complete. Remaining gap relative to the target open-weight model set is only local original 70B CoT completion (and stricter model-tag pinning for Ollama tags). GPT-4o/GPT-3.5-family are optional extras, not run. Conclusions about "current LLMs" remain limited to tested models/configurations.
+**Impact of blocked and substituted runs on conclusions:** The official gated `meta-llama/Meta-Llama-3-8B-Instruct` was evaluated with local HF 4-bit inference. The original Meta 70B was evaluated locally via AirLLM 4-bit for zero-shot and few-shot prompting, plus perturbations; its CoT run was stopped because of generation latency. GPT-4o/GPT-3.5-family models were not run. Conclusions are limited to the tested models and configurations.
 
 The numbers below come from saved result files.
 
@@ -242,7 +242,7 @@ The table below mixes local Ollama runs, cloud/API runs, local HF exact-logit ru
 
 - **Rule application vs. world knowledge (RQ1):** Stronger/larger models handle deterministic lexical and presupposition rules better, but smaller models still show world-knowledge/negation/presupposition failures. Presupposition is hardest for several small models (`llama3:latest` zero-shot 46.7%, `mistral:7b` zero-shot 43.3% presupposition accuracy).
 - **Prompt influence (RQ2):** Few-shot usually helped smaller models (`llama3:latest` +13.3 pts, `mistral:7b` +7.8 pts, `qwen2.5:7b` +3.9 pts) but slightly hurt `gpt-oss-20b` (-2.2 pts) and did not help `mixtral:8x7b`. CoT was mixed (helpful for `llama3:latest` and `mixtral:8x7b`, worse for `mistral:7b`). This does **not** support a blanket "CoT is better" claim.
-- **Model size/architecture (RQ3):** Larger 70B models performed best. Cloud Llama 3.3 70B fp8-fast reached 94.4/96.7/96.7% (zero/few/CoT). The local original Meta-Llama-3-70B-Instruct AirLLM 4-bit run reached 88.9/95.6% (zero/few-shot; CoT is still running in background for this local path). Mixtral 8x7B was below several smaller dense models in this setup.
+- **Model size/architecture (RQ3):** Larger 70B models performed best. Cloud Llama 3.3 70B fp8-fast reached 94.4/96.7/96.7% (zero/few/CoT). The local original Meta-Llama-3-70B-Instruct AirLLM 4-bit run reached 88.9/95.6% (zero/few-shot); its CoT run was not completed because of latency. Mixtral 8x7B was below several smaller dense models in this setup.
 - **Error patterns (RQ4):** Errors concentrate in presupposition/negation and some plausible non-entailment traps. Invalid outputs were rare overall but non-zero for some runs (notably Mixtral 8x7B zero-shot had a 6.67% invalid rate; see error analysis/diagnostics).
 
 ### Extra diagnostic results
@@ -373,7 +373,7 @@ Paired exact McNemar tests were used because each model answers the same 180 ite
 
 The error labels in `results/error_attribution.csv` are **rule-based heuristics**, not human-validated causal diagnoses. They are treated as exploratory.
 
-**Internal spot-audit (agent-assisted, 60-item stratified sample):** A stratified sample of 60 errors across models/categories/strategies from `results/all_predictions.csv` was reviewed for plausibility of the heuristic `error_type`. **52/60** were clear matches; **8/60** were borderline but related (mostly scope/filter/presupposition cases mapped to the nearest available heuristic label, e.g. conditional/disjunctive filter or suppositional cases). No clearly wrong labels were found in this sample. This supports using the heuristic labels as rough diagnostic signals, but it is **not** an independent external human audit.
+**AI-assisted spot-audit (60-item stratified sample):** A stratified sample of 60 errors across models, categories, and strategies from `results/all_predictions.csv` was reviewed for plausibility of the heuristic `error_type`. **52/60** were clear matches; **8/60** were borderline but related, mostly scope/filter/presupposition cases assigned to the nearest available heuristic label. No clearly incorrect labels were found in this sample. This is an exploratory check, not an independent human audit or validation of the heuristic labels.
 
 - **World-knowledge over-entailment** was the most common error for weaker models, especially Llama3 and Mistral. That matches the high false positive rates.
 - **Negation/presupposition/factivity errors** appeared across models, showing that logical scope and trigger handling are still difficult.
@@ -423,16 +423,15 @@ Per-annotator vs gold (all 180 items):
 
 | Limitation | Why it matters | How to address it |
 |---|---|---|
-| Local original 70B CoT incomplete | AirLLM local 70B CoT is slow and still running (cache-resumable). | Let the current cached CoT run finish, then run `python -m src.analyze` and refresh report/PDF. Cloud 70B CoT is already complete as a labeled substitute. |
-| No independent human inter-annotator agreement | One person or one team can miss label problems. | Ask at least 2 independent annotators to label items using the same written rules. Start with all 4 contested items and a sample of tricky items; ideally label all 180. Compute agreement (for example Cohen's kappa for two people, Fleiss' kappa for more). Resolve disagreements by discussion and document final decisions. |
+| Local original 70B CoT incomplete | AirLLM layer-streamed generation was too slow to complete the local 70B CoT evaluation. | Re-run with a more suitable runtime or hardware. Cloud Llama 3.3 70B CoT is complete, but is a different model/runtime and is not a direct substitute. |
+| Project-authored gold labels | Agreement is high, but annotators disagreed on 37 items and some labels depend on linguistic theory. | Preserve contested flags, report agreement and adjudication decisions, and seek further independent review before making broader claims. |
 | Log-probability scores are not fully comparable across backends | HF gives exact token logits, while Ollama/OpenAI often give top-logprob approximations. | Do not compare raw logprob margins across different backends as if they were identical. The new HF 4-bit mirror run provides exact next-token `prob_yes/prob_no/logprob_margin` for direct prompts; compare it separately from Ollama top-logprob approximations. For fair comparison, use the same backend/weights where possible, and always report plain Yes/No accuracy for all models. |
-| Plagiarism risk in writing/code | Copying text or code can cause serious academic problems. | Write text in your own words, cite sources for ideas, keep notes of where ideas came from, and do not copy benchmark text from papers. For code, write your own implementation, keep commit history, and run a plagiarism/originality check before submission. |
 | Small dataset | 180 items is good for a class project, but not enough for big claims. | Add more items, more categories, and more annotators. Test on other benchmarks too. Be careful with claims in the final report. |
 | Theory-dependent labels | Some cases depend on linguistic theory, not just simple right/wrong. | Keep contested labels visible, report both all-items and no-contested results, and explain the theory issue in the report. |
 
 ## 10. Reproducibility
 
-I tried to make the project easy to rerun. The repo includes:
+The repository supports rerunning the analysis with:
 
 - `pyproject.toml` for clean installs with extras
 - `requirements.txt` for a simple install
@@ -453,25 +452,25 @@ python -m src.analyze
 
 ## 11. Threats to Validity
 
-I want to be clear about what this report does and does not cover. I ran real tests for four local Ollama models (`llama3:latest`, `mistral:7b`, `mixtral:8x7b`, `qwen2.5:7b`), one Groq API model (`openai/gpt-oss-20b`), one Cloudflare Workers AI model (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`, an fp8-fast Llama 3.3 70B variant), local HF exact-logit runs for official gated `meta-llama/Meta-Llama-3-8B-Instruct` (4-bit on RTX 4060) and the ungated mirror `unsloth/llama-3-8b-Instruct-bnb-4bit` (`zero_shot`/`few_shot`), and a local original `meta-llama/Meta-Llama-3-70B-Instruct` AirLLM 4-bit run (`zero_shot`/`few_shot` + perturbation; CoT infeasible). The code and data checks pass.
+The evaluation covers four local Ollama models (`llama3:latest`, `mistral:7b`, `mixtral:8x7b`, `qwen2.5:7b`), `openai/gpt-oss-20b` via Groq, `@cf/meta/llama-3.3-70b-instruct-fp8-fast` via Cloudflare Workers AI, and `deepseek-v4-flash-0731` via SAIA/Academic Cloud. Local HF exact-logit runs cover official gated `meta-llama/Meta-Llama-3-8B-Instruct` and the ungated mirror `unsloth/llama-3-8b-Instruct-bnb-4bit`; a local original `meta-llama/Meta-Llama-3-70B-Instruct` AirLLM 4-bit run covers zero-shot/few-shot and perturbations. Local 70B CoT was not completed because of inference latency.
 
 **Main threats to validity:**
-- **Label validity**: No independent inter-annotator agreement; 4 contested items are flagged, but single-team authorship remains a risk.
+- **Label validity**: Twelve annotators labeled all items and agreement was high, but 37 items had at least one disagreement; four theory-dependent items remain flagged.
 - **Construct coverage**: 180 items cover three inference types but cannot represent all linguistic phenomena; results are benchmark-specific.
 - **Model/substitute validity**: Cloudflare fp8-fast 70B remains a labeled cloud substitute (not identical to exact local/HF 70B). The official Meta 8B HF run is now complete but was loaded in 4-bit on 8GB VRAM; full-precision behavior may differ slightly.
 - **Backend comparability**: Logprobs/margins are not directly comparable across Ollama/OpenAI/HF; accuracy/F1 are the main cross-model metrics.
 - **Statistical scope**: Multiple comparisons increase false-positive risk; Holm correction is reported for key pre-selected tests, but the study is still exploratory.
-- **Error attribution**: Heuristic labels were spot-audited (60 items, agent-assisted), not independently human-validated.
+- **Error attribution**: Heuristic labels were reviewed in an AI-assisted 60-item spot-audit, not independently human-validated.
 
-What is still missing externally: OpenAI GPT proposal models (quota/deprecation) and a completed 70B CoT on a feasible runtime. Human IAA was completed (12 annotators, Fleiss kappa 0.886; 37/180 items had any disagreement) and supports the gold labels.
+What remains incomplete is the local 70B CoT run and evaluation of the optional OpenAI GPT proposal models. Human agreement was measured with 12 annotators (Fleiss' kappa 0.886); disagreement cases and adjudication decisions are documented.
 
 ### AirLLM 70B local run (new)
 
-The local AirLLM 70B run used the original gated `meta-llama/Meta-Llama-3-70B-Instruct` weights with 4-bit layer streaming (`compression=4bit`, shards in `D:\Model\shards`, HF cache on `D:\Model\hf_cache`). It completed zero-shot and few-shot (180 items each) plus the 30-item perturbation set. CoT was attempted earlier and stopped after 3/180 items because generation was ~1 item/hour on this setup; a resumed CoT-only AirLLM run is now in progress (cache-resumable). Until it finishes, CoT for this local 70B path is reported as pending/incomplete. The zero/few-shot results (88.9% / 95.6%) are strong and close to the Cloudflare fp8-fast 70B substitute, but the runs are not directly identical (different backend/runtime/quantization path).
+The local AirLLM 70B run used the original gated `meta-llama/Meta-Llama-3-70B-Instruct` weights with 4-bit layer streaming. It completed zero-shot and few-shot evaluations (180 items each) and the 30-item perturbation set. CoT was attempted but stopped after 3/180 items because generation took roughly one hour per item on this setup. The zero/few-shot accuracies were 88.9% and 95.6%. These results are not directly comparable to Cloudflare's fp8-fast 70B run because the backend, runtime, and quantization differ.
 
 ## 12. Discussion and Conclusion
 
-The main value of this project is simple: it gives a clear, inspectable way to test whether language models handle meaning, not just fluent text. The benchmark is small, but it is balanced and easy to audit. The code now has better tests, caching, run manifests, and clearer metric reporting.
+This project provides an inspectable benchmark for evaluating whether language models distinguish semantic entailment from plausible but unsupported conclusions. The dataset is small, but balanced and auditable. The pipeline includes tests, caching, run manifests, and metric reporting.
 
 The runs we do have already show useful patterns. Qwen2.5:7b performed best overall among the smaller local models, Mixtral was strong in few-shot, and Llama3/Mistral over-accepted plausible statements far too often. With more model coverage and human label checks, this setup can support a stronger and more trustworthy comparison.
 
@@ -490,7 +489,7 @@ Only partially across backends. All models were evaluated on the same items and 
 Not uniformly. It helps some models/cases but hurts others (e.g., some Llama3/Mixtral patterns vary). The report treats CoT as model-dependent.
 
 **Q5. What is the biggest threat to validity?**  
-Small self-authored dataset (180 items) and incomplete local 70B CoT. The results are evidence for this controlled benchmark, not a general certification of LLM semantic competence.
+The dataset is small and project-authored, and local 70B CoT is incomplete. The results apply to this benchmark and do not certify general LLM semantic competence.
 
 **Q6. Why include Cloudflare/AirLLM 70B if not identical?**  
 Because exact local full-precision 70B inference was not feasible on 8GB VRAM. Both runs are included as explicitly labeled substitutes/variants, with manifests and limitations.
@@ -503,25 +502,22 @@ Because exact local full-precision 70B inference was not feasible on 8GB VRAM. B
 - [x] Reproducible code with tests (`13 passed`).
 - [x] Run manifests, caches, raw predictions, summaries, plots.
 - [x] Real runs for 9 model configs (llama3, mistral, mixtral, qwen2.5, gpt-oss-20b via Groq, llama-3.3-70b-instruct-fp8-fast via Cloudflare, official gated meta-llama/Meta-Llama-3-8B-Instruct HF 4-bit exact-logit, unsloth/llama-3-8b-Instruct-bnb-4bit mirror, meta-llama/Meta-Llama-3-70B-Instruct local AirLLM 4-bit zero/few-shot+perturbation).
-- [x] Significance tests (McNemar, key Holm-corrected comparisons) and exploratory error attribution (heuristic, 60-item agent-assisted spot-audit).
+- [x] Significance tests (McNemar, key Holm-corrected comparisons) and exploratory error attribution (heuristic, AI-assisted 60-item spot-audit).
 - [x] Annotation protocol/template for human agreement.
 - [x] Official gated Meta HF exact-logit check completed (`meta-llama/Meta-Llama-3-8B-Instruct`, 4-bit on RTX 4060, `zero_shot`/`few_shot`) plus unsloth mirror comparison.
 - [x] Independent human inter-annotator agreement completed by 12 human annotators (Fleiss kappa 0.886; files in `annotation/` and `results/human/`; summaries `results/human_iaa_summary.csv`, `results/human_iaa_pairwise.csv`).
 - [x] Disagreement adjudication log created for all 37 disagreement items (`results/human_disagreement_adjudication.csv`).
 - [x] Original Meta-Llama-3-70B-Instruct run locally via AirLLM 4-bit (zero/few-shot + perturbation); CoT skipped due to AirLLM latency (documented).
-- [x] Target open-weight model families covered (Llama 3 8B class, Mistral 7B, Qwen 2.5 7B, Mixtral 8x7B, GPT-OSS 20B, Llama 3.3/Meta 70B). GPT-4o/GPT-3.5 are optional extras (not run). Local original 70B CoT is still running (cache-resumable).
-- [ ] Final plagiarism/originality check before submission.
+- [x] Target model families covered (Llama 3 8B class, Mistral 7B, Qwen 2.5 7B, Mixtral 8x7B, GPT-OSS 20B, Llama 3.3/Meta 70B); optional GPT-4o/GPT-3.5 runs were not completed.
 
 ## Appendix A. Human Annotation Package
 
-Prepared files for independent agreement study:
+The annotation templates and protocol used for the completed agreement study are included:
 
 - `annotation/annotation_template.csv` (blind, 180 items)
 - `annotation/ANNOTATION_PROTOCOL.md`
 - `annotation/disagreement_resolution_template.csv`
 - `scripts/compute_agreement.py`
-
-This step needs real human annotators and cannot be honestly automated.
 
 ## References
 
